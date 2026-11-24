@@ -38,26 +38,26 @@ export class WifimanagerController extends ScreenController {
     <td>${this.hostname}</td>
 </tr>
 <tr>
-    <td>Access Point SSID</td>
+    <td>Eigener Zugangspunkt: SSID</td>
     <td>${this.ssidAp}</td>
 </tr>
 <tr>
-    <td>Access Point Password</td>
+    <td>Eigener Zugangspunkt: Kennwort</td>
     <td>${this.passwordAp}</td>
 </tr>
 <tr>
-    <td>Access Point IP</td>
+    <td>Eigener Zugangspunkt: IP</td>
     <td>${this.ipAp}</td>
 </tr>
     `
     private wifiTable: Ref<HTMLTableSectionElement> = createRef();
     private wifiTableTemplate = () => html`
 <tr>
-    <td>Connection State</td>
-    <td style="background-color:${this.isConnectedSta ? 'green' : 'red'}">${this.isConnectedSta ? 'Connected' : 'Not connected'}</td>
+    <td>Verbindung</td>
+    <td style="background-color:${this.isConnectedSta ? 'green' : 'red'}">${this.isConnectedSta ? 'verbunden' : 'nicht verbunden'}</td>
 </tr>
 <tr>
-    <td>Current SSID</td>
+    <td>Netz (SSID)</td>
     <td>${this.ssidSta}</td>
 </tr>
 <tr>
@@ -65,7 +65,7 @@ export class WifimanagerController extends ScreenController {
     <td>${this.ipSta}</td>
 </tr>
 <tr>
-    <td>Netmask</td>
+    <td>Netzmaske</td>
     <td>${this.netmaskSta}</td>
 </tr>
 <tr>
@@ -73,8 +73,8 @@ export class WifimanagerController extends ScreenController {
     <td>${this.gatewaySta}</td>
 </tr>
 <tr>
-    <td>Signal Strength</td>
-    <td>${this.rssiSta}dB</td>
+    <td>Signalstärke</td>
+    <td>${this.rssiSta} dBm</td>
 </tr>
     `
     private apTable: Ref<HTMLTableSectionElement> = createRef();
@@ -86,37 +86,36 @@ export class WifimanagerController extends ScreenController {
             <path style="fill:${this.rssi2color(rssi, -75)}" d="M9,17L12,20L15,17C13.35,15.34 10.66,15.34 9,17Z" />
             </svg></td>
         <td>${lock ? unsafeSVG(icon_lock) : ""}</td>
-        <td>${ssid} [${rssi}dB]</td>
-        <td><input type="button" value="Connect" @click=${() => this.onConnectToWifi(ssid)}/></td>
+        <td>${ssid} [${rssi} dBm]</td>
+        <td><input type="button" value="Verbinden" @click=${() => this.onConnectToWifi(ssid)}/></td>
     </tr>
     `
     public Template = () => html`
 
-<h1>Current Wifi-Connection</h1>
+<h1>Aktuelle WLAN-Verbindung</h1>
 <div class="buttons">
-    <input type="button" value="Disconnect & Delete" @click=${() => { this.onBtnWifiDisconnect() }} />
-    <input type="button" value="Show More Details" />
+    <input type="button" value="Trennen und vergessen" @click=${() => { this.onBtnWifiDisconnect() }} />
 </div>
 <table>
     <tbody ${ref(this.wifiTable)}></tbody>
 </table>
 
-<h1>Common Network Configuration</h1>
+<h1>Netzwerk</h1>
 <table>
     <tbody ${ref(this.networkTable)}></tbody>
 </table>
 
-<h1>Select New Connection</h1>
+<h1>Neues WLAN wählen</h1>
 <div class="buttons">
-    <input type="button" value="Update Access Point List" @click=${() => this.sendRequestWifiAccesspoints(false)} />
+    <input type="button" value="Netze suchen" @click=${() => this.sendRequestWifiAccesspoints(false)} />
 </div>
 <table>
     <thead>
         <tr>
-            <th style="width: 34px;">RSSI</th>
-            <th style="width: 34px;">Security</th>
+            <th style="width: 34px;">Signal</th>
+            <th style="width: 34px;">Verschlüsselt</th>
             <th>SSID</th>
-            <th>Connect</th>
+            <th>Verbinden</th>
         </tr>
 
     </thead>
@@ -128,7 +127,7 @@ export class WifimanagerController extends ScreenController {
 
     public onConnectToWifi(ssid: string): void {
         if (!ssid) return;
-        this.appManagement.ShowDialog(new PasswordDialog(`Enter password for '${ssid}'`, (ok: boolean, password: string) => {
+        this.appManagement.ShowDialog(new PasswordDialog(`Kennwort für „${ssid}“`, (ok: boolean, password: string) => {
             if (ok) this.sendRequestWifiConnect(ssid, password)
         }))
     }
@@ -149,7 +148,7 @@ export class WifimanagerController extends ScreenController {
     }
 
     private onBtnWifiDisconnect() {
-        this.appManagement.ShowDialog(new OkCancelDialog(Severity.WARN, "Möchten Sie wirklich die bestehende Verbindung trennen und damit auch vom ESP32 löschen?", (ok) => { if (ok) this.sendRequestWifiDisconnect(); }))
+        this.appManagement.ShowDialog(new OkCancelDialog(Severity.WARN, "Die bestehende WLAN-Verbindung wirklich trennen und die Zugangsdaten auf der Station löschen?", (ok) => { if (ok) this.sendRequestWifiDisconnect(); }))
     }
 
     private sendRequestWifiDisconnect() {
@@ -224,7 +223,7 @@ export class WifimanagerController extends ScreenController {
         render(this.wifiTableTemplate(), this.wifiTable.value!)
         if (!r.success) {
             console.info("Connection attempt failed!");
-            this.appManagement.ShowDialog(new OkDialog(Severity.ERROR, "Connection attempt failed! "));
+            this.appManagement.ShowDialog(new OkDialog(Severity.ERROR, "Verbindung fehlgeschlagen."));
         }else{
             console.info(`Got connection! to ${this.ssidSta} with ip ${this.ipSta} netmask ${this.netmaskSta} gateway ${this.gatewaySta}`);
             // Das Board trennt seinen eigenen Access Point kurz nach einer erfolgreichen
@@ -234,7 +233,7 @@ export class WifimanagerController extends ScreenController {
             // deshalb PermanentDialog (nicht schliessbar) statt OkDialog, und die Websocket-
             // Verbindung wird sofort bewusst geschlossen (Code 1000, wird von
             // AppController.onclose stillschweigend ignoriert statt als Fehler behandelt).
-            this.appManagement.ShowDialog(new PermanentDialog(Severity.SUCCESS, "Erfolg", `Verbindung zu "${r.ssid}" war erfolgreich. Bitte verbinden Sie sich jetzt mit dem WLAN-Netz "${r.ssid}" und rufen Sie dieses Geraet unter dem Hostnamen "${this.hostname}" auf.`));
+            this.appManagement.ShowDialog(new PermanentDialog(Severity.SUCCESS, "Erfolg", `Verbindung zu "${r.ssid}" war erfolgreich. Bitte verbinden Sie sich jetzt mit dem WLAN-Netz "${r.ssid}" und rufen Sie dieses Gerät unter dem Hostnamen "${this.hostname}" auf.`));
             this.appManagement.CloseConnection();
         }
     }
@@ -253,7 +252,7 @@ export class WifimanagerController extends ScreenController {
                 break;
             case wifimanager.ResponseWifiDisconnect.TYPE_ID:
                 console.log("Manual disconnection was successful.");
-                this.appManagement.ShowDialog(new OkDialog(Severity.INFO, "Manual disconnection was successful. "));
+                this.appManagement.ShowDialog(new OkDialog(Severity.INFO, "WLAN-Verbindung getrennt."));
                 break;
             default:
                 console.error(`Unknown messageTypeId: ${messageTypeId}`)

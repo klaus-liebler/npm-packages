@@ -5,6 +5,14 @@ import { unsafeSVG } from "lit-html/directives/unsafe-svg.js";
 import folderOpen from '../svgs/solid/folder-open.svg?raw'
 import trash from '../svgs/solid/trash.svg?raw'
 
+/** Ueberschrift eines Meldungsdialogs je Schweregrad */
+const SEVERITY_HEADING: Record<Severity, string> = {
+    [Severity.SUCCESS]: "Erfolg",
+    [Severity.INFO]: "Hinweis",
+    [Severity.WARN]: "Achtung",
+    [Severity.ERROR]: "Fehler",
+};
+
 export abstract class DialogController {
 
     public abstract Template(): TemplateResult<1>;
@@ -64,13 +72,13 @@ export abstract class SimpleDialogWithInputController extends SimpleDialogContro
     }
 
 
-    protected footerTemplate() { return html`<input @click=${() => this.okHandler(this.inputElement.value!.value)} type="button" value="OK"></input><input @click=${() => this.cancelHandler()} type="button" value="Cancel"></input>` }
+    protected footerTemplate() { return html`<input @click=${() => this.okHandler(this.inputElement.value!.value)} type="button" value="OK"></input><input @click=${() => this.cancelHandler()} type="button" value="Abbrechen"></input>` }
 }
 
 export class FilenameDialog extends SimpleDialogWithInputController {
 
     constructor(messageText: string, handler?: ((ok: boolean, value: string) => any), private predefinedTextContent:string="") {
-        super("Enter Filename", messageText, handler)
+        super("Name eingeben", messageText, handler)
     }
 
     protected mainTemplate() { return html`<p> ${this.messageText}</p><p><input ${ref(this.inputElement)} @keyup=${(e: KeyboardEvent) => this.inpTextKeyup(e)} type="text" pattern="^[A-Za-z0-9]{1,10}$" value="${this.predefinedTextContent}"></input></p>` }
@@ -79,7 +87,7 @@ export class FilenameDialog extends SimpleDialogWithInputController {
 export class PasswordDialog extends SimpleDialogWithInputController {
 
     constructor(messageText: string, handler?: ((ok: boolean, value: string) => any)) {
-        super("Enter Passwort", messageText, handler)
+        super("Kennwort eingeben", messageText, handler)
     }
 
     protected mainTemplate() { return html`<p> ${this.messageText}</p><p><input ${ref(this.inputElement)} @keyup=${(e: KeyboardEvent) => this.inpTextKeyup(e)} type="password"></input></p>` }
@@ -109,7 +117,7 @@ export class PermanentDialog extends DialogController {
 
 export class OkDialog extends SimpleDialogController {
     constructor(severity: Severity, private messageText: string, handler?: ((ok: boolean, value: string) => any)) {
-        super(Severity[severity], severity, handler)
+        super(SEVERITY_HEADING[severity], severity, handler)
     }
 
    
@@ -119,23 +127,23 @@ export class OkDialog extends SimpleDialogController {
 
 export class OkCancelDialog extends SimpleDialogController {
     constructor(severity: Severity, private messageText: string, handler?: ((ok: boolean, value: string) => any)) {
-        super(Severity[severity], severity, handler)
+        super(SEVERITY_HEADING[severity], severity, handler)
     }
 
     protected mainTemplate() { return html`<p> ${this.messageText}</p>` }
-    protected footerTemplate() { return html`<input @click=${() => this.okHandler("")} type="button" value="OK"></input><input @click=${() => this.cancelHandler()} type="button" value="Cancel"></input>` }
+    protected footerTemplate() { return html`<input @click=${() => this.okHandler("")} type="button" value="OK"></input><input @click=${() => this.cancelHandler()} type="button" value="Abbrechen"></input>` }
 }
 
 export class FilelistDialog extends SimpleDialogWithInputController{
     
     constructor(private files:string[], handler:((ok: boolean, filename: string) => any), private deletehandler: (ok: boolean, filename:string)=>any) {
-        super("Select File", "Please select a file to load", handler)
+        super("Datei wählen", "Bitte die Datei wählen, die geladen werden soll.", handler)
 
     }
 
     protected mainTemplate(){
         return html`
-        <table><thead><tr><th>File Name</th><th>File Operation</th></tr></thead><tbody>
+        <table><thead><tr><th>Dateiname</th><th>Aktion</th></tr></thead><tbody>
             ${this.files.filter(v=>v.endsWith(".json")).map((filename, _num) =>
             
             html`<tr><td>${filename}</td><td><button @click=${() => this.handler!(true, filename)} type="button">${unsafeSVG(folderOpen)}</button><button @click=${() => this.deletehandler(true, filename)} type="button">${unsafeSVG(trash)}</button></td></tr>`
@@ -143,6 +151,6 @@ export class FilelistDialog extends SimpleDialogWithInputController{
     
     }
 
-    protected footerTemplate() { return html`<input @click=${() => this.handler!(false, "")} type="button" value="Cancel"></input>` }
+    protected footerTemplate() { return html`<input @click=${() => this.handler!(false, "")} type="button" value="Abbrechen"></input>` }
     
 }

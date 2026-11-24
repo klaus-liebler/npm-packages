@@ -7,7 +7,7 @@ import bed from '@klaus-liebler/svgs/solid/bed.svg?raw'
 import lightbulb from '@klaus-liebler/svgs/solid/lightbulb.svg?raw'
 import arrows_to_circle from '@klaus-liebler/svgs/solid/arrows-to-circle.svg?raw'
 import { unsafeSVG } from "lit-html/directives/unsafe-svg.js";
-import { GetLevelFromApplicationId, GetRoomFromApplicationId, GetTechnologyFromApplicationId } from "@klaus-liebler/sensact-base/application_id_utils";
+import { GetLevelFromApplicationId, GetRoomFromApplicationId, GetTechnologyFromApplicationId, RoomDisplayName, TechnologyDisplayName } from "@klaus-liebler/sensact-base/application_id_utils";
 
 import { sensact } from "@generated/wsprotocol_ts/ws-protocol";
 import { ISensactContext } from "@klaus-liebler/sensact-base/interfaces";
@@ -45,7 +45,7 @@ export class SensactController extends ScreenController implements ISensactConte
         var sortedMap = new Map([...tech2apps.entries()].sort((a, b) => a[0].localeCompare(b[0])));
         this.groups = [];
         sortedMap.forEach((v, k) => {
-            this.groups.push(new ApplicationGroup(k, this.appManagement, v, k));
+            this.groups.push(new ApplicationGroup(TechnologyDisplayName(k), this.appManagement, v, k));
         });
         this.execTemplates();
     }
@@ -81,7 +81,8 @@ export class SensactController extends ScreenController implements ISensactConte
         var sortedMap = new Map([...level_room2apps.entries()].sort((a, b) => a[0].localeCompare(b[0])));
         this.groups = [];
         sortedMap.forEach((v, k) => {
-            this.groups.push(new ApplicationGroup(k, this.appManagement, v, k));
+            const [room, level] = k.split("_");
+            this.groups.push(new ApplicationGroup(RoomDisplayName(room, level), this.appManagement, v, k));
         });
         this.execTemplates();
     }
@@ -96,18 +97,22 @@ export class SensactController extends ScreenController implements ISensactConte
 
     private mainElement: Ref<HTMLElement> = createRef();
     public Template = () => html`
-    <h1>Sensact Controls</h1>
+    <h1>Apps der Station</h1>
 
     <div class="buttons">
-        <button class="levelfilter active" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "")}>X</button>
-        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "L0")}>K</button>
-        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "L1")}>E</button>
-        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "L2")}>O</button>
-        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "L3")}>D</button>
-        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "LX")}>A</button>
-        <button class="withsvg" @click=${() => this.btnSortRooms()}>${unsafeSVG(bed)}<span>Sort Rooms<span></button>
-        <button class="withsvg" @click=${() => this.btnSortTechnology()}>${unsafeSVG(lightbulb)}<span>Sort Tech<span></button>
-        <button class="withsvg toggle-button active" @click=${(e:MouseEvent) => this.btnOnlyLocalApps(e)}>${unsafeSVG(arrows_to_circle)}<span>Only Local Apps<span></button>
+        <div class="segmented" role="group" aria-label="Etage">
+        <button class="levelfilter active" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "")} title="alle Etagen">Alle</button>
+        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "L0")} title="Keller">K</button>
+        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "L1")} title="Erdgeschoss">E</button>
+        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "L2")} title="Obergeschoss">O</button>
+        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "L3")} title="Dachgeschoss">D</button>
+        <button class="levelfilter" @click=${(e:MouseEvent) => this.btnOnlyAppsOfLevel(e, "LX")} title="außen">A</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Gruppierung">
+        <button class="withsvg" @click=${() => this.btnSortRooms()}>${unsafeSVG(bed)}<span>Nach Räumen<span></button>
+        <button class="withsvg" @click=${() => this.btnSortTechnology()}>${unsafeSVG(lightbulb)}<span>Nach Technik<span></button>
+        </div>
+        <button class="withsvg toggle-button active" @click=${(e:MouseEvent) => this.btnOnlyLocalApps(e)}>${unsafeSVG(arrows_to_circle)}<span>Nur diese Station<span></button>
     </div>
     <section ${ref(this.mainElement)}></section>`;
 

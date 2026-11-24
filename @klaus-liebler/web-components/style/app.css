@@ -1,7 +1,22 @@
 @import "./dialog.css";
 @import "./loader.css";
 
+/* Inhalte der Arbeitsbereiche (jeder ScreenController ist ein <screen-workspace> in der Anwendungs-Shell
+   @klaus-liebler/ui-shell, s. app_controller.ts). Alle Farben, Radien und Schriften kommen aus den
+   Design-Tokens der Shell (ui-shell/src/ui/tokens.css), damit Rahmen und Inhalt aus einem Guss sind.
+   Dunkelmodus: die Shell invertiert die ganze Seite (base.css); hier deshalb nur helle Werte. */
+
 :root {
+  --ws-gap: 16px;
+  --ws-radius: 12px;
+  --ws-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --ws-shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.10);
+  --ws-control-height: 38px;
+  --ws-lamp-on: #fbbf24;
+  --ws-lamp-on-soft: #fef3c7;
+  --ws-lamp-on-text: #78350f;
+
+  /* Altlasten, von einzelnen Controllern noch referenziert */
   --main-white-color: #f2f2f2;
   --main-black-color: black;
   --main-purple-color: #9e89b8;
@@ -18,127 +33,150 @@
   padding: 0;
 }
 
-/* Rahmen: die Anwendungs-Shell (@klaus-liebler/ui-shell). Jeder ScreenController ist ein
-   <screen-workspace> in deren Arbeitsbereich (app_controller.ts). */
+/* ---------------------------------------------------------------- Seite */
+
 screen-workspace {
+  padding: 20px 24px 32px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ui-color-text-primary);
+}
+
+screen-workspace > * {
+  max-width: 1280px;
+}
+
+screen-workspace h1 {
+  margin: 28px 0 12px;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ui-color-text-primary);
+}
+
+screen-workspace h1:first-child,
+screen-workspace section:first-child > h1:first-child {
+  margin-top: 0;
+}
+
+screen-workspace h2 {
+  margin: 24px 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ui-color-text-primary);
+}
+
+screen-workspace h3 {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-color-text-secondary);
+}
+
+p {
+  padding: 10px;
+}
+
+/* Abschnitt mit Eingriffen in das Geraet (Systemseite): roter Hinweisbalken statt roter Riesenschrift */
+screen-workspace h1.dangerous {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 36px;
   padding: 10px 14px;
   font-size: 15px;
-  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ui-color-error-text);
+  background: var(--ui-color-error-soft);
+  border: 1px solid #fecaca;
+  border-left: 4px solid var(--ui-color-error);
+  border-radius: var(--ui-radius-lg);
 }
 
-/* Dialoge liegen im Top-Layer ausserhalb der seitenweiten Invertierung des Dunkelmodus (ui-shell
-   base.css) und invertieren sich deshalb selbst. */
-html[data-theme="dark"] dialog { filter: invert(0.93) hue-rotate(180deg); }
-html[data-theme="dark"] dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
-
-#scroller * {
-  overflow-anchor: none;
+screen-workspace h1.dangerous::before {
+  content: "⚠";
+  font-size: 18px;
 }
 
-#anchor {
-  overflow-anchor: auto;
-  height: 1px;
-}
-
-#scroller > p {
-  font-family: Courier New, Courier, monospace;
-  white-space: pre;
-  padding: 0;
-  margin: 0;
-}
-
-#snackbar {
-  visibility: hidden;
-  min-width: 250px;
-  margin-left: -125px;
-  background-color: #4e4d4dcd;
-  color: #fff;
-  text-align: center;
-  border-radius: 2px;
-  padding: 16px;
-  position: fixed;
-  z-index: 1;
-  left: 50%;
-  bottom: 30px;
-}
-
-
-@keyframes fadein {
-  from {
-    bottom: 0;
-    opacity: 0;
-  }
-  to {
-    bottom: 30px;
-    opacity: 1;
-  }
-}
-
-@keyframes fadeout {
-  from {
-    bottom: 30px;
-    opacity: 1;
-  }
-  to {
-    bottom: 0;
-    opacity: 0;
-  }
-}
-
-input:invalid {
-  border: 2px dashed red;
-}
-
-input:invalid:required {
-  background-image: linear-gradient(to right, pink, lightgreen);
-}
-
-.info { color: rgb(102, 249, 102); }
-.warn { color: yellow; }
-.error { color: pink; }
-.dangerous { color: red; }
+.info { color: var(--ui-color-info); }
+.warn { color: var(--ui-color-warn); }
+.error { color: var(--ui-color-error); }
+.success { color: var(--ui-color-ok); }
+.dangerous { color: var(--ui-color-error); }
 
 svg.iconsize {
   height: 24px;
   width: 24px;
 }
 
+.blur { filter: blur(2px); }
+.gr { background-color: var(--ui-color-ok); }
+.rd { background-color: var(--ui-color-error); }
+.ye { background-color: var(--ui-color-warn); }
 
-table {
-  border-collapse: collapse;
+/* ---------------------------------------------------------------- Tabellen als Karten */
+
+screen-workspace table:not(.term-table) {
   width: 100%;
-  margin: 25px 0;
-  min-width: 400px;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+  margin: 0 0 var(--ws-gap);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--ui-color-bg-surface);
+  border: 1px solid var(--ui-color-border-soft);
+  border-radius: var(--ws-radius);
+  box-shadow: var(--ws-shadow);
+  overflow: hidden;
+}
+
+screen-workspace table:not(.term-table) th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ui-color-text-muted);
+  background: var(--ui-color-bg-subtle);
+  border-bottom: 1px solid var(--ui-color-border-soft);
+}
+
+screen-workspace table:not(.term-table) td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ui-color-border-soft);
+  transition: background-color 0.15s ease;
+}
+
+screen-workspace table:not(.term-table) tbody tr:last-child td {
+  border-bottom: none;
+}
+
+screen-workspace table:not(.term-table) tbody tr:hover td {
+  background: #f8fafc;
+}
+
+/* Name-/Wert-Tabellen (System, WLAN, Sensor): linke Spalte als Beschriftung */
+screen-workspace table:not(.term-table) tbody td:first-child:not(:only-child) {
+  color: var(--ui-color-text-secondary);
 }
 
 table.autowidth {
-  width: auto;
-  table-layout: fixed;
+  width: auto !important;
+  min-width: 320px;
 }
 
 table.autowidth th:nth-child(1),
 table.autowidth td:nth-child(1) {
-  width: 60px;
-  text-align: center;
+  width: 80px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-color-text-muted);
 }
 
 table.autowidth th:nth-child(2),
 table.autowidth td:nth-child(2) {
-  width: 80px;
+  width: 90px;
   text-align: center;
-}
-
-table.autowidth th:nth-child(3),
-table.autowidth td:nth-child(3) {
-  width: auto;
-}
-
-td, th {
-  border-top: 1px solid #555555;
-  text-align: left;
-  padding: 8px;
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 td.minwidth {
@@ -146,17 +184,545 @@ td.minwidth {
   white-space: nowrap;
 }
 
-tr:nth-child(odd) { background-color: #ddd; }
-tr:nth-child(even) { background-color: #fff; }
-
 td > figure {
   margin: 0;
 }
 
-p {
-  padding: 10px;
+/* ---------------------------------------------------------------- Buttons */
+
+div.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--ws-gap);
 }
 
+screen-workspace button,
+screen-workspace input[type="button"],
+screen-workspace input[type="file"]::file-selector-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--ws-control-height);
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ui-color-text-primary);
+  background: var(--ui-color-bg-surface);
+  border: 1px solid var(--ui-color-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+screen-workspace button:hover:not(:disabled),
+screen-workspace input[type="button"]:hover:not(:disabled),
+screen-workspace input[type="file"]::file-selector-button:hover {
+  background: var(--ui-btn-neutral-hover);
+  border-color: #b8c2cf;
+}
+
+screen-workspace button:active:not(:disabled),
+screen-workspace input[type="button"]:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+screen-workspace button:focus-visible,
+screen-workspace input:focus-visible,
+screen-workspace select:focus-visible {
+  outline: 2px solid var(--ui-color-accent);
+  outline-offset: 2px;
+}
+
+screen-workspace button:disabled,
+screen-workspace input[type="button"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Hauptaktion eines Abschnitts (Hochladen, Starten) */
+screen-workspace button.primary,
+screen-workspace input[type="button"].primary {
+  color: #fff;
+  background: var(--ui-color-accent);
+  border-color: var(--ui-color-accent);
+}
+
+screen-workspace button.primary:hover:not(:disabled),
+screen-workspace input[type="button"].primary:hover:not(:disabled) {
+  background: var(--ui-color-accent-text);
+  border-color: var(--ui-color-accent-text);
+}
+
+screen-workspace button.danger,
+screen-workspace input[type="button"].danger {
+  color: #fff;
+  background: var(--ui-color-error);
+  border-color: var(--ui-color-error);
+}
+
+screen-workspace input[type="file"] {
+  min-width: 340px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ui-color-text-muted);
+}
+
+screen-workspace input[type="file"]::file-selector-button {
+  margin-right: 12px;
+}
+
+button.withsvg > span {
+  margin-left: 0;
+}
+
+button.withsvg > svg {
+  height: 18px;
+  width: 18px;
+  flex: 0 0 auto;
+}
+
+button.withsvg > svg path {
+  fill: currentColor;
+}
+
+/* Segment-Schalter: zusammengehoerige Knoepfe als eine Leiste (Etagen-Filter, Gruppierung) */
+screen-workspace .segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--ui-color-bg-muted);
+  border: 1px solid var(--ui-color-border-soft);
+  border-radius: 12px;
+}
+
+screen-workspace .segmented > button {
+  min-height: 32px;
+  min-width: 40px;
+  padding: 0 14px;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 9px;
+  box-shadow: none;
+  color: var(--ui-color-text-secondary);
+}
+
+screen-workspace .segmented > button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: transparent;
+}
+
+screen-workspace .segmented > button.active,
+screen-workspace .segmented > button.active:hover:not(:disabled) {
+  color: var(--ui-color-accent-text);
+  background: var(--ui-color-bg-surface);
+  border-color: var(--ui-color-border-soft);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+/* Umschalter (Filter, "Nur diese Station") und ausgewaehlte Knoepfe */
+screen-workspace button.active {
+  color: var(--ui-color-accent-text);
+  background: var(--ui-color-accent-soft);
+  border-color: #93c5fd;
+  box-shadow: inset 0 0 0 1px #93c5fd;
+}
+
+screen-workspace button.active:hover:not(:disabled) {
+  background: #cfe2fd;
+}
+
+/* ---------------------------------------------------------------- Eingabefelder */
+
+screen-workspace input[type="text"],
+screen-workspace input[type="number"],
+screen-workspace input[type="password"],
+screen-workspace input[type="search"],
+screen-workspace select {
+  height: var(--ws-control-height);
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ui-color-text-primary);
+  background: var(--ui-color-bg-surface);
+  border: 1px solid var(--ui-color-border-input);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+screen-workspace input[type="text"]:focus,
+screen-workspace input[type="number"]:focus,
+screen-workspace input[type="password"]:focus,
+screen-workspace select:focus {
+  outline: none;
+  border-color: var(--ui-color-accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+screen-workspace input[type="checkbox"],
+screen-workspace input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ui-color-accent);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+screen-workspace label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+input:invalid {
+  border-color: var(--ui-color-error) !important;
+}
+
+/* Schieberegler: nativer Regler in Akzentfarbe (gefuellte Spur, runder Griff) */
+screen-workspace input[type="range"] {
+  min-width: 120px;
+  height: 22px;
+  margin: 0 8px;
+  accent-color: var(--ui-color-accent);
+  cursor: pointer;
+}
+
+/* Fortschritts-/Positionsbalken */
+screen-workspace progress {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 160px;
+  height: 8px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ui-color-track);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+screen-workspace progress::-webkit-progress-bar {
+  background: var(--ui-color-track);
+  border-radius: 999px;
+}
+
+screen-workspace progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #60a5fa, var(--ui-color-accent));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+screen-workspace progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #60a5fa, var(--ui-color-accent));
+  border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------- Aufklappbare Gruppen (Apps der Station) */
+
+div.accordion {
+  width: 100%;
+  margin-bottom: 12px;
+  background: var(--ui-color-bg-surface);
+  border: 1px solid var(--ui-color-border-soft);
+  border-radius: var(--ws-radius);
+  box-shadow: var(--ws-shadow);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+div.accordion:hover {
+  box-shadow: var(--ws-shadow-hover);
+}
+
+screen-workspace div.accordion > button,
+screen-workspace div.accordion > button.active {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px 8px 18px;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ui-color-text-primary);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+screen-workspace div.accordion > button:hover:not(:disabled) {
+  background: var(--ui-color-bg-subtle);
+}
+
+screen-workspace div.accordion > button.active {
+  background: var(--ui-color-bg-subtle);
+  border-bottom: 1px solid var(--ui-color-border-soft);
+}
+
+/* Pfeil: dezentes Chevron in einem runden Feld */
+div.accordion > button > span:first-child {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px !important;
+  font-size: 10px;
+  color: var(--ui-color-text-muted);
+  background: var(--ui-color-bg-muted);
+  border-radius: 50%;
+}
+
+div.accordion > button.active > span:first-child {
+  color: var(--ui-color-accent);
+  background: var(--ui-color-accent-soft);
+}
+
+screen-workspace div.accordion > button > input[type="button"] {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--ui-color-text-secondary);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+screen-workspace div.accordion > button > input[type="button"]:hover:not(:disabled) {
+  background: var(--ui-color-bg-surface);
+  border-color: var(--ui-color-border);
+}
+
+screen-workspace div.accordion > div > table {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* App-Zeilen: Name kraeftig, Kennung leise in Monospace */
+screen-workspace tr.app td:first-child {
+  font-weight: 550;
+  color: var(--ui-color-text-primary);
+}
+
+screen-workspace tr.app td:nth-child(2) {
+  font-family: var(--ui-font-mono);
+  font-size: 12px;
+  color: var(--ui-color-text-muted);
+}
+
+screen-workspace tr.app td:nth-child(3) {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Bedienelemente der Apps */
+.sensact-control {
+  min-width: 42px;
+}
+
+screen-workspace .sensact-control.icon-only {
+  width: 42px;
+  padding: 0;
+  font-size: 13px;
+}
+
+/* Lampe an: warmes Gelb statt Akzentblau, damit "Licht an" auf einen Blick zu sehen ist */
+screen-workspace button.sensact-control.active:not(.icon-only) {
+  color: var(--ws-lamp-on-text);
+  background: var(--ws-lamp-on-soft);
+  border-color: var(--ws-lamp-on);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+
+screen-workspace button.sensact-control.active:not(.icon-only) > svg path {
+  fill: #f59e0b;
+}
+
+/* Rollladen: fahrende Richtung hervorheben */
+screen-workspace button.sensact-control.icon-only.active {
+  color: #fff;
+  background: var(--ui-color-accent);
+  border-color: var(--ui-color-accent);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- Ein-/Ausgaenge (nodemaster) */
+
+/* Je Baustein eine kompakte Karte, nebeneinander */
+screen-workspace .io-ranges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--ws-gap);
+  align-items: start;
+}
+
+screen-workspace .io-range > h3 {
+  margin-top: 0;
+  font-family: var(--ui-font-mono);
+}
+
+screen-workspace .io-range table.autowidth {
+  width: 100% !important;
+  min-width: 0;
+  margin: 0;
+}
+
+screen-workspace .io-range td,
+screen-workspace .io-range th {
+  padding: 5px 12px !important;
+}
+
+screen-workspace .io-range button,
+screen-workspace .io-range input[type="number"] {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+screen-workspace .io-range td:last-child {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.input-value-zero,
+.input-value-active {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.input-value-zero {
+  color: var(--ui-color-text-muted);
+}
+
+screen-workspace table td.input-value-active {
+  color: var(--ui-color-ok-text);
+  background: var(--ui-color-ok-soft);
+}
+
+/* ---------------------------------------------------------------- Startseite mit Kacheln (overview_controller.ts) */
+
+screen-workspace .ws-tiles-group {
+  margin: 22px 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+screen-workspace .ws-tiles-group:first-child {
+  margin-top: 0;
+}
+
+screen-workspace .ws-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+screen-workspace button.ws-tile {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  justify-content: stretch;
+  column-gap: 12px;
+  row-gap: 2px;
+  min-height: 84px;
+  padding: 14px 16px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.35;
+  background: var(--ui-color-bg-surface);
+  border: 1px solid var(--ui-color-border-soft);
+  border-radius: var(--ws-radius);
+  box-shadow: var(--ws-shadow);
+  color: var(--ui-color-text-primary);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+screen-workspace button.ws-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #bfdbfe;
+  background: var(--ui-color-bg-surface);
+  box-shadow: var(--ws-shadow-hover);
+}
+
+screen-workspace .ws-tile > svg {
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  background: var(--ui-color-bg-subtle);
+  border-radius: 12px;
+}
+
+screen-workspace .ws-tile-title {
+  align-self: end;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+screen-workspace .ws-tile-desc {
+  align-self: start;
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--ui-color-text-muted);
+}
+
+/* ---------------------------------------------------------------- Meldungen unten (Snackbar) */
+
+#snackbar {
+  visibility: hidden;
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 260px;
+  max-width: min(560px, 90vw);
+  padding: 12px 18px;
+  font-size: 14px;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.92);
+  border-radius: 12px;
+  box-shadow: var(--ui-shadow-popup);
+  backdrop-filter: blur(6px);
+}
+
+#snackbar .success { color: #4ade80; }
+#snackbar .info { color: #67e8f9; }
+#snackbar .warn { color: #fbbf24; }
+#snackbar .error { color: #f87171; }
+
+@keyframes fadein {
+  from { bottom: 20px; opacity: 0; }
+  to { bottom: 40px; opacity: 1; }
+}
+
+@keyframes fadeout {
+  from { bottom: 40px; opacity: 1; }
+  to { bottom: 20px; opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- Alte Dialog-Box, Log-Scroller */
 
 .diag-box {
   position: absolute;
@@ -171,207 +737,63 @@ p {
   left: 10%;
   width: 80%;
   text-align: center;
-  border: 2px outset #888;
-  background-color: #fff;
-  border-radius: 10px;
+  background-color: var(--ui-color-bg-surface);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ws-radius);
+  box-shadow: var(--ui-shadow-popup);
   top: 20%;
   padding: 0 20px;
 }
 
-.blur { filter: blur(2px); }
-.gr { background-color: green; }
-.rd { background-color: red; }
-.ye { background-color: orange; }
-
-div.buttons {
-  display: flex;
-  gap: 15px;
-  margin: 10px 0;
+#scroller * {
+  overflow-anchor: none;
 }
 
-/* Vereinheitlichte Button-Formatierung fuer die Screen-Controller-Inhalte (screen-workspace).
-   <button> und <input type="button"> hatten bisher ueberhaupt keine eigene Groesse/Formatierung
-   (nackter Browser-Default) -- dadurch wirkten sie insgesamt zu klein und je nachdem, ob ein Icon
-   dabei war (button.withsvg) oder nicht, deutlich unterschiedlich gross/formatiert. Bewusst auf
-   "screen-workspace" beschraenkt, NICHT global: Dialoge (dialog.css) und der Logout-Button im Header
-   (.logout-btn) haben schon eine eigene, in sich konsistente Formatierung, die hier nicht
-   ueberschrieben werden soll. */
-screen-workspace button,
-screen-workspace input[type="button"] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 16px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  border: 1px solid #bbb;
-  border-radius: 6px;
-  background-color: #f2f2f2;
-  color: #000;
-  cursor: pointer;
-  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, transform 0.1s ease-out;
+#anchor {
+  overflow-anchor: auto;
+  height: 1px;
 }
 
-screen-workspace button:hover,
-screen-workspace input[type="button"]:hover {
-  background-color: #e6e6e6;
-  border-color: #888;
-}
-
-screen-workspace button:active,
-screen-workspace input[type="button"]:active {
-  transform: scale(0.97);
-}
-
-screen-workspace button:disabled,
-screen-workspace input[type="button"]:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* input[type="file"] rendert seinen "Datei auswaehlen"-Teil als eigenes Pseudo-Element (kein
-   normales <button>/<input type="button">, deshalb von der Regel oben nicht erfasst) -- dasselbe
-   Formatierungsziel (konsistent, nicht zu klein), 1:1 dieselben Werte wie oben. Modernes
-   ::file-selector-button (Standard) UND das aeltere WebKit-Pendant fuer Chromium-Versionen, die
-   den Standard-Namen noch nicht kennen. */
-screen-workspace input[type="file"] {
-  font: inherit;
-  font-size: 15px;
-}
-
-screen-workspace input[type="file"]::file-selector-button,
-screen-workspace input[type="file"]::-webkit-file-upload-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 16px;
-  margin-right: 10px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  border: 1px solid #bbb;
-  border-radius: 6px;
-  background-color: #f2f2f2;
-  color: #000;
-  cursor: pointer;
-  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, transform 0.1s ease-out;
-}
-
-screen-workspace input[type="file"]::file-selector-button:hover,
-screen-workspace input[type="file"]::-webkit-file-upload-button:hover {
-  background-color: #e6e6e6;
-  border-color: #888;
-}
-
-button.withsvg {
-  display: flex;
-  align-items: center;
-  padding: 8px 14px;
-}
-
-.sensact-control {
-  min-width: 42px;
-  min-height: 34px;
-}
-
-.sensact-control.icon-only {
-  justify-content: center;
-}
-
-button.withsvg > span {
-  margin-left: 5px;
-}
-
-button.withsvg > svg {
-  height: 24px;
-  width: 24px;
-}
-
-button.withsvg > svg path {
-  fill: #000;
-}
-
-button.active {
-  background-color: #007bff;
-  color: #fff;
-  border-color: #007bff;
-}
-
-button.active > svg path {
-  fill: #e4f70f;
-}
-
-div.accordion {
-  width: 100%;
-  border: 1px solid #555555;
-  margin-bottom: 10px;
-}
-
-div.accordion > button {
-  display: flex;
-  width: 100%;
-  align-items: center;
-}
-
-div.accordion > button > input {
-  height: 30px;
-}
-
-div.accordion > div > table {
+#scroller > p {
+  font-family: var(--ui-font-mono);
+  white-space: pre;
+  padding: 0;
   margin: 0;
 }
 
-/* Nodemaster Controller input value styling */
-.input-value-zero {
-  background-color: #333333;
-  color: white;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
+/* Dialoge liegen im Top-Layer ausserhalb der seitenweiten Invertierung des Dunkelmodus (ui-shell
+   base.css) und invertieren sich deshalb selbst. */
+html[data-theme="dark"] dialog { filter: invert(0.93) hue-rotate(180deg); }
+html[data-theme="dark"] dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+html[data-theme="dark"] #snackbar { filter: invert(1) hue-rotate(180deg); }
 
-.input-value-active {
-  background-color: #00aa00;
-  color: white;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
+/* ---------------------------------------------------------------- Terminal: Firmware-Log und Konsole (terminal_controller.ts) */
 
-/* Startseite mit Kacheln (overview_controller.ts) */
-screen-workspace .ws-tiles-group { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--ui-color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
-screen-workspace .ws-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-screen-workspace .ws-tile { display: grid; grid-template-columns: 48px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; min-height: 72px; padding: 10px 12px; text-align: left; background: var(--ui-color-bg-surface); border: 1px solid var(--ui-color-border-soft); border-radius: var(--ui-radius-lg); box-shadow: var(--ui-shadow-card); color: var(--ui-color-text-primary); cursor: pointer; }
-screen-workspace .ws-tile:hover { border-color: var(--ui-color-accent); background: var(--ui-color-accent-soft); }
-screen-workspace .ws-tile > svg { grid-row: 1 / 3; }
-screen-workspace .ws-tile-title { font-weight: 600; font-size: 15px; }
-screen-workspace .ws-tile-desc { font-weight: 400; font-size: 12px; color: var(--ui-color-text-muted); }
-
-/* Terminal: Firmware-Log und Konsole (terminal_controller.ts), fuellt den Arbeitsbereich */
 screen-workspace:has(> .term) { height: 100%; padding: 0; }
+screen-workspace:has(> .term) > * { max-width: none; }
 screen-workspace .term { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-screen-workspace .term-toolbar { display: flex; gap: 10px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--ui-color-border-soft); background: var(--ui-color-bg-surface); }
-screen-workspace .term-toolbar input { width: 280px; }
+screen-workspace .term-toolbar { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--ui-color-border-soft); background: var(--ui-color-bg-surface); }
+screen-workspace .term-toolbar input { width: 300px; }
 screen-workspace .term-hint { font-size: 12px; color: var(--ui-color-text-muted); }
 screen-workspace .term-log { flex: 1 1 auto; min-height: 0; overflow: auto; background: var(--ui-color-bg-surface); }
-screen-workspace .term-table { width: 100%; border-collapse: collapse; font: 12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+screen-workspace .term-table { width: 100%; border-collapse: collapse; font: 12px/1.5 var(--ui-font-mono); }
 screen-workspace .term-table tr { background: transparent; }
-screen-workspace .term-table td { padding: 1px 8px; border: none; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+screen-workspace .term-table tr:hover { background: #f8fafc; }
+screen-workspace .term-table td { padding: 1px 10px; border: none; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
 screen-workspace .term-table td.term-time, screen-workspace .term-table td.term-level, screen-workspace .term-table td.term-tag { white-space: nowrap; color: var(--ui-color-text-muted); }
 screen-workspace .term-table td.term-text { width: 100%; }
 screen-workspace .term-l0 td { color: var(--ui-color-accent-text); font-style: italic; }
-screen-workspace .term-l1 { background: #fdecec !important; }
+screen-workspace .term-l1 { background: #fef2f2 !important; }
 screen-workspace .term-l1 td { color: #b91c1c; }
-screen-workspace .term-l2 { background: #fff7e0 !important; }
+screen-workspace .term-l2 { background: #fffbeb !important; }
 screen-workspace .term-l2 td { color: #92400e; }
 screen-workspace .term-l4 td, screen-workspace .term-l5 td { color: var(--ui-color-text-muted); }
-screen-workspace .term-console { flex: 0 0 auto; display: flex; flex-direction: column; height: 180px; background: #1e1e1e; color: #d4d4d4; font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; border-top: 1px solid #000; }
-screen-workspace .term-out { flex: 1 1 auto; overflow: auto; padding: 4px 10px; }
+screen-workspace .term-console { flex: 0 0 auto; display: flex; flex-direction: column; height: 180px; background: #0f172a; color: #e2e8f0; font: 13px/1.45 var(--ui-font-mono); border-top: 1px solid #020617; }
+screen-workspace .term-out { flex: 1 1 auto; overflow: auto; padding: 6px 12px; }
 screen-workspace .term-out > div { white-space: pre-wrap; }
-screen-workspace .term-in { color: #9cdcfe; }
-screen-workspace .term-err { color: #f48771; }
-screen-workspace .term-prompt { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-top: 1px solid #333; }
-screen-workspace .term-prompt span { color: #4ec9b0; }
-screen-workspace .term-prompt input { flex: 1; background: transparent; border: none; outline: none; color: inherit; font: inherit; }
+screen-workspace .term-in { color: #93c5fd; }
+screen-workspace .term-err { color: #fca5a5; }
+screen-workspace .term-prompt { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #1e293b; }
+screen-workspace .term-prompt span { color: #5eead4; }
+screen-workspace .term-prompt input { flex: 1; height: auto; padding: 0; background: transparent; border: none; outline: none; color: inherit; font: inherit; box-shadow: none; }
 html[data-theme="dark"] screen-workspace .term-console { filter: invert(1) hue-rotate(180deg); }

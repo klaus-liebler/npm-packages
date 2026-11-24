@@ -55,11 +55,11 @@ export class CanMonitorScreenController extends ScreenController {
     <table>
         <thead>
             <tr>
-                <th>Timestamp</th>
-                <th>MessageId [0x]</th>
-                <th>Data [0x]</th>
-                <th>Data Len [byte]</th>
-				<th>Parsed Data</th>
+                <th>Zeit</th>
+                <th>CAN-ID [hex]</th>
+                <th>Daten [hex]</th>
+                <th>Länge [Byte]</th>
+				<th>Bedeutung</th>
             </tr>
         </thead>
         <tbody ${ref(this.tblCanMessages)}></tbody>

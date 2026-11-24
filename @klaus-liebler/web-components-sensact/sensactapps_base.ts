@@ -50,12 +50,12 @@ export class ApplicationGroup {
         <button ${ref(this.btnOpenClose)} @click=${(e: MouseEvent) => this.onBtnOpenCloseClicked(e)}>
             <span ${ref(this.spanArrowContainer)} style="height: 100%;">▶</span>
             <span style="flex-grow: 1; text-align:left; padding-left:10px;">${this.DisplayName}</span>
-            <input ${ref(this.btnUpdate)} @click=${(e: MouseEvent) => this.onBtnUpdateClicked(e)} type="button" value=" ⟳ Fetch Values from Server" />
+            <input ${ref(this.btnUpdate)} @click=${(e: MouseEvent) => this.onBtnUpdateClicked(e)} type="button" value=" ⟳ Aktualisieren" title="Zustand dieser Gruppe von der Station holen" />
         </button>
         <div ${ref(this.divPanel)} style=${styleMap(divPanelStyle)}>
             <table>
                 <thead>
-                    <tr><th style="width:200px">Name</th><th style="width:200px">ID</th><th>Controls</th></tr>
+                    <tr><th style="width:200px">Name</th><th style="width:200px">Kennung</th><th>Bedienung</th></tr>
                 </thead>
                 <tbody>${itemTemplates}</tbody>
             </table>
@@ -114,7 +114,7 @@ export abstract class SensactApplication {
   public OverallTemplate = () => html`
   <tr class="app">
       <td>${this.ApplicationDescription}</td>
-      <td>${ApplicationId[this.applicationId]}${this.syncState == SyncState.SYNCHRONIZED ? "(sync)" : "(no sync)"}</td>
+      <td>${ApplicationId[this.applicationId]}${this.syncState == SyncState.SYNCHRONIZED ? "" : " (kein Zustand)"}</td>
       <td style="display:flex;align-items:center">${this.CoreAppHtmlTemplate()}</td>
   </tr>
   `
@@ -154,7 +154,7 @@ export class OnOffApplication extends SensactApplication {
   }
 
   protected CoreAppHtmlTemplate = () => html`
-  <button ${ref(this.inputElement)} class="withsvg toggle-button sensact-control ${this.on ? 'active' : ''}" @click=${() => this.oninput()}>${unsafeSVG(lightbulb)}<span>On Off</span></button>`
+  <button ${ref(this.inputElement)} class="withsvg toggle-button sensact-control ${this.on ? 'active' : ''}" @click=${() => this.oninput()}>${unsafeSVG(lightbulb)}<span>Ein/Aus</span></button>`
 
 }
 /*
@@ -170,7 +170,7 @@ export class BlindsTimerApplication extends SensactApplication {
   private inputElement: Ref<HTMLInputElement> = createRef()
 
   protected CoreAppHtmlTemplate = () => html`
-       <input ${ref(this.inputElement)} @input=${() => this.oninput()} type="checkbox"></input>
+       <label><input ${ref(this.inputElement)} @input=${() => this.oninput()} type="checkbox"></input> Automatik aktiv</label>
   `
 
   // cBlindsTimer::FillStatus: [1] = Timer aktiv
@@ -237,11 +237,11 @@ export class BlindApplication extends SensactApplication {
   }
 
   protected CoreAppHtmlTemplate = () => html`
-  <button ${ref(this.upElement)} @click=${() => this.onUp()} class="withsvg toggle-button sensact-control icon-only ${this.movement == eCurrentBlindState.UP ? 'active' : ''}">▲</button>
-  <button ${ref(this.stopElement)} @click=${() => this.onStop()} class="withsvg toggle-button sensact-control icon-only">▮</button>
-  <button ${ref(this.downElement)} @click=${() => this.onDown()} class="withsvg toggle-button sensact-control icon-only ${this.movement == eCurrentBlindState.DOWN ? 'active' : ''}">▼</button>
+  <button ${ref(this.upElement)} @click=${() => this.onUp()} title="Auf" class="withsvg toggle-button sensact-control icon-only ${this.movement == eCurrentBlindState.UP ? 'active' : ''}">▲</button>
+  <button ${ref(this.stopElement)} @click=${() => this.onStop()} title="Stopp" class="withsvg toggle-button sensact-control icon-only">▮</button>
+  <button ${ref(this.downElement)} @click=${() => this.onDown()} title="Ab" class="withsvg toggle-button sensact-control icon-only ${this.movement == eCurrentBlindState.DOWN ? 'active' : ''}">▼</button>
   <span style="margin-left:10px">oben</span><progress style="margin-left:10px" ${ref(this.progressElement)} max="100" value="${100 - this.positionAsPercentage}"></progress><span style="margin-left:10px">unten</span>
-  <span style="margin-left:10px">${100 - this.positionAsPercentage}%</span>
+  <span style="margin-left:10px" title="0 % = ganz offen, 100 % = ganz zu">${100 - this.positionAsPercentage} % zu</span>
 
   `
 }
@@ -288,7 +288,7 @@ export class SinglePwmApplication extends SensactApplication {
     cmd.SendSET_VERTICAL_TARGETCommand(this.applicationId, this.sliderElement.value!.valueAsNumber*this.MULTIPLIER, this.ctx);
   }
   protected CoreAppHtmlTemplate = () => html`
-  <button ${ref(this.inputElement)} class="withsvg toggle-button sensact-control ${this.on ? 'active' : ''}" @click=${(e: MouseEvent) => this.oninput(e)}>${unsafeSVG(lightbulb)}<span>On Off</span></button>
+  <button ${ref(this.inputElement)} class="withsvg toggle-button sensact-control ${this.on ? 'active' : ''}" @click=${(e: MouseEvent) => this.oninput(e)}>${unsafeSVG(lightbulb)}<span>Ein/Aus</span></button>
   <input ${ref(this.sliderElement)} @mouseup=${() => this.lastUserInteraction = Date.now()} @touchend=${() => this.lastUserInteraction = Date.now()} @change=${() => this.lastUserInteraction = Date.now()} @input=${() => this.onslide()} type="range" min="0" max="255" style="flex-grow: 1;" step=1 value="${this.level}">
   `
 }
@@ -320,10 +320,10 @@ export class SoundApplication extends SensactApplication {
   }
 
   protected CoreAppHtmlTemplate = () => html`
-  <button ${ref(this.btnMute)} class="${this.muted ? '' : 'active'}" @click=${(e: MouseEvent) => this.onBtnMute(e)}>${this.muted ? "🔇" : "🔈"}</button>
+  <button ${ref(this.btnMute)} class="${this.muted ? '' : 'active'}" @click=${(e: MouseEvent) => this.onBtnMute(e)} title="Stummschalten">${this.muted ? "🔇" : "🔈"}</button>
   <select ${ref(this.soundSelect)}>${SoundApplication.SOUND_NAMES.map(n => html`<option>${n}</option>`)}</select>
-  <button ${ref(this.btnPlay)} class="${this.isPlaying ? 'active' : ''}" @click=${(e: MouseEvent) => this.onBtnPlay(e)}>▶</button>
-  <input ${ref(this.sliderElement)} @mouseup=${() => this.lastUserInteraction = Date.now()} @touchend=${() => this.lastUserInteraction = Date.now()} @change=${() => this.lastUserInteraction = Date.now()} @input=${() => this.onInputSlide()} type="range" min="256" max="65535"step="256">
+  <button ${ref(this.btnPlay)} class="${this.isPlaying ? 'active' : ''}" @click=${(e: MouseEvent) => this.onBtnPlay(e)} title="Abspielen">▶</button>
+  <input ${ref(this.sliderElement)} @mouseup=${() => this.lastUserInteraction = Date.now()} @touchend=${() => this.lastUserInteraction = Date.now()} @change=${() => this.lastUserInteraction = Date.now()} @input=${() => this.onInputSlide()} type="range" min="256" max="65535" step="256" title="Lautstärke">
   <label>Tag-Lautstärke <input ${ref(this.dayVolumeSlider)} type="range" min="0" max="65535" step="256" @change=${() => this.onDayVolume()}></label>
   <label>Nacht-Lautstärke <input ${ref(this.nightVolumeSlider)} type="range" min="0" max="65535" step="256" @change=${() => this.onNightVolume()}></label>
   <label>Tag ab ${SoundApplication.quarterHourToTimeString(this.dayStartSlider.value?.valueAsNumber ?? 0)} <input ${ref(this.dayStartSlider)} type="range" min="0" max="95" step="1" @change=${() => this.onDayStart()}></label>

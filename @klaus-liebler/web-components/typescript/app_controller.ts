@@ -218,7 +218,7 @@ export class AppController implements IAppManagement, IScreenControllerHost {
       if (this.modalSpinnerTimeoutHandle) {
         clearTimeout(this.modalSpinnerTimeoutHandle)
       }
-      this.ShowDialog(new OkDialog(Severity.ERROR, `Error while sending a request to server:${error}`))
+      this.ShowDialog(new OkDialog(Severity.ERROR, `Fehler beim Senden an die Station: ${error}`))
     }
   }
 
@@ -345,7 +345,7 @@ export class AppController implements IAppManagement, IScreenControllerHost {
 
   private modalSpinnerTimeout() {
     this.setModal(false);
-    this.ShowDialog(new OkDialog(Severity.ERROR, "Server did not respond"));
+    this.ShowDialog(new OkDialog(Severity.ERROR, "Die Station hat nicht geantwortet."));
   }
 
 
@@ -362,7 +362,7 @@ export class AppController implements IAppManagement, IScreenControllerHost {
     
     // Fallback: Versuche aus Cookie oder localStorage zu ermitteln
     const storedUsername = localStorage.getItem('username');
-    return storedUsername || '--unknown--';
+    return storedUsername || 'nicht angemeldet';
   }
 
   private async logout() {
@@ -463,7 +463,7 @@ export class AppController implements IAppManagement, IScreenControllerHost {
       this.reconnectAttempts = 0;
       if (this.isCurrentlyDisconnected) {
         this.isCurrentlyDisconnected = false;
-        this.ShowSnackbar(Severity.SUCCESS, "Connection restored")
+        this.ShowSnackbar(Severity.SUCCESS, "Verbindung wiederhergestellt")
       }
       if (this.messageBuffer.length>0) {
         console.log(`There are ${this.messageBuffer.length} messages in buffer.`)
@@ -496,7 +496,7 @@ export class AppController implements IAppManagement, IScreenControllerHost {
       console.error(`Websocket has been closed unexpectedly: ${JSON.stringify(event)}`)
       if (!this.isCurrentlyDisconnected) {
         this.isCurrentlyDisconnected = true;
-        this.ShowSnackbar(Severity.ERROR, `Connection lost - reconnecting...`)
+        this.ShowSnackbar(Severity.ERROR, `Verbindung unterbrochen – verbinde neu …`)
       }
       this.setModal(true);
       this.scheduleReconnect();

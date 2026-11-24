@@ -1,90 +1,195 @@
+/* Dialoge der Arbeitsbereiche (dialog_controller.ts): Karte mit Kopf, Symbol + Text, Knopfleiste rechts.
+   Farben aus den Tokens der ui-shell. */
+
 dialog {
   margin: auto;
   padding: 0;
-  border: 0;
-  border-radius: 0.6rem;
-  box-shadow: 0 0 1em black;
-  min-width: 30vw;
-}
-
-dialog.simple>main{
-  display: grid;
-  grid-template-columns: 50px 1fr;
-  >section:nth-child(1){
-    font-size: 3em;
-    .error{
-      color: red;
-    }
-    .warn{
-      color: orange;
-    }
-    .info{
-      color: blue;
-    }
-    .success{
-      color: green;
-    }
-    color: blueviolet;
-    background-color: white;
-  }
+  min-width: min(420px, 92vw);
+  max-width: min(640px, 92vw);
+  color: var(--ui-color-text-primary);
+  font-family: var(--ui-font-family);
+  font-size: 14px;
+  background: var(--ui-color-bg-surface);
+  border: 1px solid var(--ui-color-border-soft);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
 }
 
 dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
 }
 
 dialog[open] {
-  animation: slide-up 0.4s ease-out;
+  animation: dialog-in 0.22s ease-out;
 }
 
-dialog>header>button {
-  position: absolute;
-  top: 0.2em;
-  right: 0.2em;
-  padding: 0.3em;
-  line-height: 0.6;
-  background-color: transparent;
-  border: 0;
-  font-size: 2em;
-}
-dialog>header,
-dialog>main,
-dialog>footer {
-  padding: 1em;
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
 
-dialog>header{
+dialog > header,
+dialog > main,
+dialog > footer {
+  padding: 16px 20px;
+}
+
+dialog > header {
+  position: relative;
   margin: 0;
-  padding-bottom: 0.6em;
-  background-color: var(--blue-7);
-  border-top-left-radius: 0.6rem;
-  border-top-right-radius: 0.6rem;
-  border-bottom: 1px solid var(--blue-5);
+  padding-bottom: 8px;
+  padding-right: 52px;
+  font-size: 16px;
+  font-weight: 650;
 }
 
-dialog>main{
-  button, input[type="button"] {
-    width:50px;
-    height: 30px;;
-  }
+dialog > header > button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ui-color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
-dialog>footer {
-  border-bottom: 1px solid var(--blue-5);
-  button, input[type="button"] {
-    padding: 0.4em 1em 0.2em;
-  }
+dialog > header > button:hover {
+  color: var(--ui-color-text-primary);
+  background: var(--ui-color-bg-muted);
 }
 
-dialog td:first-child{
+dialog.simple > main {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  align-items: start;
+  padding-top: 8px;
+}
+
+dialog.simple > main > section:nth-child(1) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  border-radius: 12px;
+  background: var(--ui-color-bg-muted);
+}
+
+dialog.simple > main > section:nth-child(1) .error { color: var(--ui-color-error); }
+dialog.simple > main > section:nth-child(1) .warn { color: var(--ui-color-warn); }
+dialog.simple > main > section:nth-child(1) .info { color: var(--ui-color-info); }
+dialog.simple > main > section:nth-child(1) .success { color: var(--ui-color-ok); }
+
+dialog.simple > main > section:nth-child(1):has(.error) { background: var(--ui-color-error-soft); }
+dialog.simple > main > section:nth-child(1):has(.warn) { background: var(--ui-color-warn-soft); }
+dialog.simple > main > section:nth-child(1):has(.success) { background: var(--ui-color-ok-soft); }
+dialog.simple > main > section:nth-child(1):has(.info) { background: #cffafe; }
+
+dialog main p {
+  padding: 0;
+  margin: 0 0 8px;
+  line-height: 1.55;
+  color: var(--ui-color-text-secondary);
+}
+
+dialog > main button,
+dialog > main input[type="button"] {
+  width: 44px;
+  height: 34px;
+}
+
+dialog > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+  padding-bottom: 18px;
+}
+
+dialog > footer button,
+dialog > footer input[type="button"] {
+  min-width: 96px;
+  min-height: 38px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 550;
+  color: var(--ui-color-text-primary);
+  background: var(--ui-color-bg-surface);
+  border: 1px solid var(--ui-color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+dialog > footer button:hover,
+dialog > footer input[type="button"]:hover {
+  background: var(--ui-btn-neutral-hover);
+}
+
+/* Der erste Knopf (OK) ist die Hauptaktion */
+dialog > footer > button:first-child,
+dialog > footer > input[type="button"]:first-child {
+  color: #fff;
+  background: var(--ui-color-accent);
+  border-color: var(--ui-color-accent);
+}
+
+dialog > footer > button:first-child:hover,
+dialog > footer > input[type="button"]:first-child:hover {
+  background: var(--ui-color-accent-text);
+}
+
+/* Einzelner Knopf "Abbrechen" (Dateiauswahl) bleibt neutral */
+dialog > footer > input[type="button"]:only-child[value="Abbrechen"] {
+  color: var(--ui-color-text-primary);
+  background: var(--ui-color-bg-surface);
+  border-color: var(--ui-color-border);
+}
+
+dialog table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+dialog td,
+dialog th {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--ui-color-border-soft);
+}
+
+dialog td:first-child {
   width: 200px;
 }
 
-/* Eingabefelder in den Dialogen (z.B. WLAN-Passwort) hoeher, Breite bleibt unveraendert */
+/* Eingabefelder in den Dialogen (z. B. WLAN-Kennwort) */
 dialog.simple input[type="password"],
 dialog.simple input[type="text"] {
-  height: 2.6rem;
-  font-size: 1.15rem;
-  padding: 0 0.7rem;
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ui-color-text-primary);
+  border: 1px solid var(--ui-color-border-input);
+  border-radius: 10px;
   box-sizing: border-box;
+}
+
+dialog.simple input[type="password"]:focus,
+dialog.simple input[type="text"]:focus {
+  outline: none;
+  border-color: var(--ui-color-accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }

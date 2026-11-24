@@ -56,15 +56,15 @@ export class JournalController extends ScreenController {
         this.appManagement.SendFrame(journal.NAMESPACE_ID, bytes);
     }
 
-    public Template =()=> html`<div><input @click=${()=>this.sendRequestJournal()} type="button" value=" ⟳ Update" /></div>
+    public Template =()=> html`<div><input @click=${()=>this.sendRequestJournal()} type="button" value=" ⟳ Aktualisieren" /></div>
     <table>
         <thead>
             <tr>
-                <th>Timestamp</th>
+                <th>Zeit</th>
                 <th>Code</th>
-                <th>Description</th>
-                <th>Last Message Data</th>
-                <th>Count</th>
+                <th>Beschreibung</th>
+                <th>Daten der letzten Meldung</th>
+                <th>Anzahl</th>
             </tr>
         </thead>
         <tbody ${ref(this.tblLogs)}></tbody>

@@ -70,11 +70,11 @@ enum RET {
 };
 
 const index2action=[
-    "Open Door Side",
-    "Open Door Front",
-    "Open Garage",
-    "Alarm Silent",
-    "Play MissionImpossible"
+    "Seitentür öffnen",
+    "Haustür öffnen",
+    "Garage öffnen",
+    "Stiller Alarm",
+    "Melodie spielen"
 ];
 
 export class FingerprintScreenController extends ScreenController {
@@ -88,38 +88,38 @@ export class FingerprintScreenController extends ScreenController {
     private scheduleNames:Array<string>=[]
 
     public Template = () => html`
-    <h1>Current Fingers </h1>
+    <h1>Angelernte Finger</h1>
         <div class="buttons">
-            <button class="withsvg" @click=${() => this.btnUpdateFingers()}>${unsafeSVG(rotate)}<span>Update List<span></button>
-            <button class="withsvg" @click=${() => this.btnFingerprintEnroll()}>${unsafeSVG(square_plus)}<span>Enroll new Finger<span></button>
-            <button class="withsvg" @click=${() => this.btnDeleteAll()}>${unsafeSVG(trash)}<span>Delete All<span></button>
-            <button class="withsvg" @click=${() => this.btnCancelInstruction()}>${unsafeSVG(ban)}<span>Cancel Instruction<span></button>
+            <button class="withsvg" @click=${() => this.btnUpdateFingers()}>${unsafeSVG(rotate)}<span>Aktualisieren<span></button>
+            <button class="withsvg" @click=${() => this.btnFingerprintEnroll()}>${unsafeSVG(square_plus)}<span>Finger anlernen<span></button>
+            <button class="withsvg" @click=${() => this.btnDeleteAll()}>${unsafeSVG(trash)}<span>Alle löschen<span></button>
+            <button class="withsvg" @click=${() => this.btnCancelInstruction()}>${unsafeSVG(ban)}<span>Vorgang abbrechen<span></button>
         </div>
         <table>
             <thead>
                 <tr>
                     <th>Name</th>
                     <th>Index</th>
-                    <th>Scheduler</th>
-                    <th>Action</th>
-                    <th>Manage Entry</th>
+                    <th>Zeitplan</th>
+                    <th>Aktion</th>
+                    <th>Verwalten</th>
                 </tr>
 
             </thead>
             <tbody ${ref(this.tblFingers)}></tbody>
         </table>
 
-        <h1>System</h1>
+        <h1>Sensor</h1>
         <div class="buttons">
-            <button class="withsvg" @click=${() => this.btnManualAction(0)}>${unsafeSVG(door_open)}<span>Open Door<span></button>
-            <button class="withsvg" @click=${() => this.btnManualAction(4)}>${unsafeSVG(music)}<span>Play Melody<span></button>
-            <button class="withsvg" @click=${() => this.btnFingerprintGetSensorInfo()}>${unsafeSVG(info)}<span>Get Sensor Info<span></button>
+            <button class="withsvg" @click=${() => this.btnManualAction(0)}>${unsafeSVG(door_open)}<span>Tür öffnen<span></button>
+            <button class="withsvg" @click=${() => this.btnManualAction(4)}>${unsafeSVG(music)}<span>Melodie spielen<span></button>
+            <button class="withsvg" @click=${() => this.btnFingerprintGetSensorInfo()}>${unsafeSVG(info)}<span>Sensordaten abfragen<span></button>
         </div>
         <table>
             <thead>
                 <tr>
-                    <th>Property</th>
-                    <th>Value</th>
+                    <th>Eigenschaft</th>
+                    <th>Wert</th>
                 </tr>
             </thead>
             <tbody ${ref(this.tblFingerprintSensorInfo)}></tbody>
@@ -169,7 +169,7 @@ export class FingerprintScreenController extends ScreenController {
         this.scheduleNames.forEach(scheduleName => {
             timeSelect.options.add(new Option(scheduleName, scheduleName, fingersScheduleName==scheduleName, fingersScheduleName==scheduleName));
         });
-        (<HTMLInputElement>Html(cell, "input", ["type", "button", "value", `✔Save`])).onclick = () => {
+        (<HTMLInputElement>Html(cell, "input", ["type", "button", "value", `✔ Speichern`])).onclick = () => {
             this.sendRequestStoreFingerTimetable(f.index, timeSelect.value);
         };
 
@@ -180,17 +180,17 @@ export class FingerprintScreenController extends ScreenController {
         index2action.forEach((a,i) => {
             actionSelect.options.add(new Option(a, a, i==fingersActionIndex, i==fingersActionIndex));
         });
-        (<HTMLInputElement>Html(cell, "input", ["type", "button", "value", `✔Save`])).onclick = () => {
+        (<HTMLInputElement>Html(cell, "input", ["type", "button", "value", `✔ Speichern`])).onclick = () => {
             this.sendRequestStoreFingerAction(f.index, actionSelect.selectedIndex);
         };
 
 
         cell = row.insertCell();
-        (<HTMLInputElement>Html(cell, "input", ["type", "button", "value", `❌Delete`])).onclick = () => {
+        (<HTMLInputElement>Html(cell, "input", ["type", "button", "value", `❌ Löschen`])).onclick = () => {
             this.sendRequestDeleteFinger(f.name);
         };
-        (<HTMLInputElement>Html(cell, "input", ["type", "button", "value", `✎Rename`])).onclick = () => {
-            this.appManagement.ShowDialog(new FilenameDialog("Enter new finger name", (ok, value) => {
+        (<HTMLInputElement>Html(cell, "input", ["type", "button", "value", `✎ Umbenennen`])).onclick = () => {
+            this.appManagement.ShowDialog(new FilenameDialog("Neuer Name des Fingers", (ok, value) => {
                 if (!ok) return;
                 this.sendRequestRenameFinger(f.index, f.name, value);
             }, f.name))
@@ -219,15 +219,15 @@ export class FingerprintScreenController extends ScreenController {
 
                 this.tblFingerprintSensorInfo.value!.textContent = "";
                 this.insertParameter("Status", m.status);
-                this.insertParameter("Security Level", m.securityLevel);
-                this.insertParameter("Library Size Max", m.librarySizeMax + " Fingers");
-                this.insertParameter("Library Size Used", m.librarySizeUsed + " Fingers");
-                this.insertParameter("Library Used Indices", usedIndices);
-                this.insertParameter("Device Address", "0x" + m.deviceAddress.toString(16));
-                this.insertParameter("DataPacketSizeCode", Math.pow(2, 5 + m.dataPacketSizeCode) + "byte");
+                this.insertParameter("Sicherheitsstufe", m.securityLevel);
+                this.insertParameter("Speicherplätze gesamt", m.librarySizeMax + " Finger");
+                this.insertParameter("Speicherplätze belegt", m.librarySizeUsed + " Finger");
+                this.insertParameter("Belegte Plätze", usedIndices);
+                this.insertParameter("Geräteadresse", "0x" + m.deviceAddress.toString(16));
+                this.insertParameter("Paketgröße", Math.pow(2, 5 + m.dataPacketSizeCode) + " Byte");
                 this.insertParameter("Firmware", m.fwVer);
-                this.insertParameter("Algorithm", m.algVer);
-                this.insertParameter("Baud Rate", m.baudRateTimes9600 * 9600 + "baud");
+                this.insertParameter("Algorithmus", m.algVer);
+                this.insertParameter("Baudrate", m.baudRateTimes9600 * 9600 + " Baud");
                 break;
             }
             case fingerprint.ResponseFingers.TYPE_ID:
@@ -247,9 +247,9 @@ export class FingerprintScreenController extends ScreenController {
                 var m = fingerprint.ResponseDeleteFinger.decode(view, 0);
                 var ret = <RET>m.errorcode;
                 if (ret != RET.OK) {
-                    this.appManagement.ShowDialog(new OkDialog(Severity.ERROR, `Error while deleting Finger ${m.name}: ${RET[ret]}.`));
+                    this.appManagement.ShowDialog(new OkDialog(Severity.ERROR, `Fehler beim Löschen von Finger ${m.name}: ${RET[ret]}.`));
                 } else {
-                    this.appManagement.ShowDialog(new OkDialog(Severity.SUCCESS, `Finger ${m.name} successfully deleted.`));
+                    this.appManagement.ShowDialog(new OkDialog(Severity.SUCCESS, `Finger ${m.name} gelöscht.`));
                     this.sendRequestFingers();
                 }
                 break;
@@ -259,9 +259,9 @@ export class FingerprintScreenController extends ScreenController {
                 var ret = <RET>m.errorcode;
                 console.log(`ResponseEnrollNewFinger: errorcode=${RET[ret]}`);
                 if (ret != RET.OK) {
-                    this.appManagement.ShowDialog(new OkDialog(Severity.ERROR, `Enrollment could not be started: ${RET[ret]}`));
+                    this.appManagement.ShowDialog(new OkDialog(Severity.ERROR, `Anlernen konnte nicht gestartet werden: ${RET[ret]}`));
                 } else {
-                    this.appManagement.ShowSnackbar(Severity.SUCCESS, `Enrollment successfully started. Put your finger on the sensor`);
+                    this.appManagement.ShowSnackbar(Severity.SUCCESS, `Anlernen gestartet. Bitte den Finger auf den Sensor legen.`);
                 }
                 break;
             }
@@ -274,38 +274,38 @@ export class FingerprintScreenController extends ScreenController {
                     var collectImage = m.step % 2 == 1;
                     this.appManagement.ShowSnackbar(
                         ret == RET.OK ? Severity.INFO : Severity.WARN,
-                        `Reading ${reading}: ${collectImage ? "Collect Image" : "Generate Feature"}: ${RET[ret]}.`);
+                        `Lesung ${reading}: ${collectImage ? "Bild aufnehmen" : "Merkmale berechnen"}: ${RET[ret]}.`);
                 }
                 else if (m.step == 13) {
-                    this.appManagement.ShowSnackbar(ret == RET.OK ? Severity.INFO : Severity.WARN, `Repeat fingerprint check: ${RET[ret]}.`);
+                    this.appManagement.ShowSnackbar(ret == RET.OK ? Severity.INFO : Severity.WARN, `Wiederholungsprüfung: ${RET[ret]}.`);
                 }
                 else if (m.step == 14) {
-                    this.appManagement.ShowSnackbar(ret == RET.OK ? Severity.INFO : Severity.WARN, `Merge feature: ${RET[ret]}.`);
+                    this.appManagement.ShowSnackbar(ret == RET.OK ? Severity.INFO : Severity.WARN, `Merkmale zusammenführen: ${RET[ret]}.`);
                 }
                 else if (m.step == 15) {
-                    this.appManagement.ShowSnackbar(ret == RET.OK ? Severity.SUCCESS : Severity.WARN, `Fingerprint stored in Sensor with  name "${m.name}" on index ${m.index}: ${RET[ret]}.`);
+                    this.appManagement.ShowSnackbar(ret == RET.OK ? Severity.SUCCESS : Severity.WARN, `Fingerabdruck „${m.name}“ auf Platz ${m.index} gespeichert: ${RET[ret]}.`);
                 }
                 else {
-                    this.appManagement.ShowSnackbar(Severity.ERROR, `Unknown step: ${m.step}, errorcode: ${RET[ret]}.!`);
+                    this.appManagement.ShowSnackbar(Severity.ERROR, `Unbekannter Schritt ${m.step}, Fehlercode ${RET[ret]}.`);
                 }
                 break;
             }
             case fingerprint.NotifyFingerDetected.TYPE_ID: {
                 let m = fingerprint.NotifyFingerDetected.decode(view, 0);
                 if (m.errorcode != 0) {
-                    this.appManagement.ShowSnackbar(Severity.WARN, `Finger has not been detected.`);
-                    console.warn(`Finger has not been detected.`)
+                    this.appManagement.ShowSnackbar(Severity.WARN, `Kein Finger erkannt.`);
+                    console.warn(`Kein Finger erkannt.`)
                     return;
                 }
                 var fingerName = this.fingerIndex2name.get(m.index);
                 if (!fingerName) {
-                    this.appManagement.ShowSnackbar(Severity.SUCCESS, `Unknown Finger ${m.index} detected with score ${m.score}.`);
-                    console.info(`Unknown Finger ${m.index} detected with score ${m.score}.`);
+                    this.appManagement.ShowSnackbar(Severity.SUCCESS, `Unbekannter Finger ${m.index} erkannt (Übereinstimmung ${m.score}).`);
+                    console.info(`Unbekannter Finger ${m.index} erkannt (Übereinstimmung ${m.score}).`);
                     return;
                 }
                 var tr = this.fingerIndex2tr.get(m.index)!;
-                this.appManagement.ShowSnackbar(Severity.SUCCESS, `Finger ${fingerName} (${m.index}) detected with score ${m.score}.`);
-                console.info(`Finger ${fingerName} (${m.index}) detected with score ${m.score}.`);
+                this.appManagement.ShowSnackbar(Severity.SUCCESS, `Finger ${fingerName} (${m.index}) erkannt (Übereinstimmung ${m.score}).`);
+                console.info(`Finger ${fingerName} (${m.index}) erkannt (Übereinstimmung ${m.score}).`);
                 var storedBgColor = tr.style.backgroundColor;
                 tr.style.backgroundColor = "green";
                 setTimeout(() => { tr.style.backgroundColor = storedBgColor; }, 2000);
@@ -325,7 +325,7 @@ export class FingerprintScreenController extends ScreenController {
         this.sendRequestFingers();
     }
     btnFingerprintEnroll() {
-        this.appManagement.ShowDialog(new FilenameDialog("Enter name of finger", (ok, name) => {
+        this.appManagement.ShowDialog(new FilenameDialog("Name des neuen Fingers", (ok, name) => {
             if (!ok) {
                 return
             }
@@ -340,7 +340,7 @@ export class FingerprintScreenController extends ScreenController {
         this.appManagement.SendFrame(fingerprint.NAMESPACE_ID, bytes, 3000);
     }
     btnDeleteAll() {
-        this.appManagement.ShowDialog(new OkCancelDialog(Severity.WARN, "Please confirm to DELETE ALL FINGERPRINTS", (ok: boolean) => {
+        this.appManagement.ShowDialog(new OkCancelDialog(Severity.WARN, "Wirklich ALLE Fingerabdrücke löschen?", (ok: boolean) => {
             if (!ok) return;
             const bytes = fingerprint.RequestDeleteAllFingers.encode({}, 0);
             this.appManagement.SendFrame(fingerprint.NAMESPACE_ID, bytes, 3000);
