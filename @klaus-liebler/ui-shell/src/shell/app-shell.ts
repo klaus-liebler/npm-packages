@@ -59,8 +59,9 @@ export interface ShellConfig {
 	hostLabel?: string;
 	connection?: ShellConnection;
 	notifications?: ShellNotifications;
-	/** The logged-in user in the title bar, with a logout button if logout is given. */
-	user?: { name: string; logout?: () => void };
+	/** The user in the title bar: logged in, with a logout button if logout is given; or, with login
+	 *  instead, working without a login (e.g. an open interface) with a login button. */
+	user?: { name: string; logout?: () => void; login?: () => void };
 	/** Static text at the right end of the status bar, e.g. build information. */
 	statusInfo?: string;
 	/** Called on a click on the logo. */
@@ -358,8 +359,9 @@ export class AppShell extends LitElement {
 						@click=${() => this.go(notifications.path)}>${icon("bell", 20)}${this.unseen ? html`<span class="tb-badge">${this.unseen > 99 ? "99+" : this.unseen}</span>` : nothing}</button>` : nothing}
 					<button class="tb-btn" title=${this.dark ? "Helle Darstellung" : "Dunkle Darstellung"} @click=${() => this.setDark(!this.dark)}>${icon("theme", 20)}</button>
 					<button class="tb-btn ${this.fullscreen ? "tb-on" : ""}" title="Vollbild" @click=${() => this.toggleFullscreen()}>${icon("fullscreen", 20)}</button>
-					${user ? html`<span class="tb-user" title="Angemeldet als ${user.name}">${icon("user", 18)}<span>${user.name}</span></span>
-						${user.logout ? html`<button class="tb-btn tb-logout" title="Abmelden" @click=${() => user.logout!()}>${icon("logout", 20)}</button>` : nothing}` : nothing}
+					${user ? html`<span class="tb-user" title=${user.login ? user.name : `Angemeldet als ${user.name}`}>${icon("user", 18)}<span>${user.name}</span></span>
+						${user.logout ? html`<button class="tb-btn tb-logout" title="Abmelden" @click=${() => user.logout!()}>${icon("logout", 20)}</button>` : nothing}
+						${user.login ? html`<button class="tb-btn tb-login" title="Anmelden" @click=${() => user.login!()}>${icon("key", 20)}</button>` : nothing}` : nothing}
 				</div>
 			</header>`;
 	}

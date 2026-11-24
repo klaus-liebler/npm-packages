@@ -102,6 +102,18 @@ describe("app-shell", () => {
 		expect(shell.querySelector(".sb-info")?.textContent).toBe("Build abc123");
 	});
 
+	it("without a login it offers a login button instead of logout", async () => {
+		const { shell } = await setup();
+		let login = 0;
+		shell.Start({ productName: "Test", logoSvg: "<svg></svg>", user: { name: "ohne Anmeldung", login: () => login++ } });
+		await shell.updateComplete;
+		expect(shell.querySelector(".tb-logout")).toBeNull();
+		const b = shell.querySelector(".tb-login") as HTMLButtonElement;
+		expect(b.title).toBe("Anmelden");
+		b.click();
+		expect(login).toBe(1);
+	});
+
 	it("collapses the ribbon (Ansicht tab or double click) and expands it with a tab click", async () => {
 		const { shell } = await setup();
 		const tabs = () => [...shell.querySelectorAll(".rb-tab")] as HTMLButtonElement[];
