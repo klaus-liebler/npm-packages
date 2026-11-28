@@ -1,5 +1,6 @@
 @import "./dialog.css";
 @import "./loader.css";
+@import "./look-hmi.css";
 
 /* Inhalte der Arbeitsbereiche (jeder ScreenController ist ein <screen-workspace> in der Anwendungs-Shell
    @klaus-liebler/ui-shell, s. app_controller.ts). Alle Farben, Radien und Schriften kommen aus den

@@ -19,6 +19,7 @@ import { appStatusOf, onAppStatusChange } from "./status-bar.ts";
 import { appRibbonOf, onAppRibbonChange, openWorkspace, type RibbonCommand, type RibbonGroup, type RibbonTab } from "./ribbon.ts";
 import { icon, type IconName } from "./icons.ts";
 import "./shell.css";
+import "../ui/look-hmi.css";
 
 /** A workspace: an app with its place in the switcher. */
 export interface WorkspaceDef {
@@ -66,6 +67,9 @@ export interface ShellConfig {
 	statusInfo?: string;
 	/** Called on a click on the logo. */
 	onLogoClick?: () => void;
+	/** The look of the whole web UI: "classic" (default, light with the inverting dark theme) or "hmi"
+	 *  (dark navy control-room look with glowing accents, ui/look-hmi.css; always dark, no theme toggle). */
+	look?: "classic" | "hmi";
 }
 
 interface AppEntry extends RouteDef, WorkspaceDef {
@@ -150,6 +154,10 @@ export class AppShell extends LitElement {
 
 	public Start(config: ShellConfig): void {
 		this.config = config;
+		if (this.hmi) {
+			document.documentElement.dataset.look = "hmi";
+			this.dark = false; // the HMI look is dark by itself: no page-wide inversion on top
+		}
 		config.connection?.onChange(() => this.requestUpdate());
 		onAppStatusChange(() => this.requestUpdate());
 		onAppRibbonChange(() => this.requestUpdate());
@@ -203,6 +211,11 @@ export class AppShell extends LitElement {
 		document.documentElement.dataset.theme = this.dark ? "dark" : "light";
 	}
 
+	/** The dark navy HMI look (ShellConfig.look): own dark colours, so no light/dark toggle. */
+	private get hmi(): boolean {
+		return this.config.look === "hmi";
+	}
+
 	/** The first registered workspace. */
 	private get home(): AppEntry | undefined {
 		return this.entries[0];
@@ -220,7 +233,7 @@ export class AppShell extends LitElement {
 					{ id: "forward", label: "Vor", icon: "right", size: "small", run: () => history.forward() },
 				] },
 				{ label: "Darstellung", commands: [
-					{ id: "theme", label: this.dark ? "Hell" : "Dunkel", icon: "theme", title: "Helle/dunkle Darstellung", run: () => this.setDark(!this.dark) },
+					...(this.hmi ? [] : [{ id: "theme", label: this.dark ? "Hell" : "Dunkel", icon: "theme" as const, title: "Helle/dunkle Darstellung", run: () => this.setDark(!this.dark) }]),
 					{ id: "collapse", label: "Ribbon einklappen", icon: "collapse", active: this.collapsed, title: "Nur die Reiter zeigen (Doppelklick auf einen Reiter)", run: () => this.setCollapsed(!this.collapsed) },
 				] },
 				{ label: "Fenster", commands: [
@@ -357,7 +370,7 @@ export class AppShell extends LitElement {
 					${connection && ws ? html`<span class="tb-conn tb-conn-${ws}" title=${connection.title}><span class="tb-dot"></span>${AppShell.connText(ws)}</span>` : nothing}
 					${notifications ? html`<button class="tb-btn tb-bell" title=${notifications.title(this.unseen)}
 						@click=${() => this.go(notifications.path)}>${icon("bell", 20)}${this.unseen ? html`<span class="tb-badge">${this.unseen > 99 ? "99+" : this.unseen}</span>` : nothing}</button>` : nothing}
-					<button class="tb-btn" title=${this.dark ? "Helle Darstellung" : "Dunkle Darstellung"} @click=${() => this.setDark(!this.dark)}>${icon("theme", 20)}</button>
+					${this.hmi ? nothing : html`<button class="tb-btn" title=${this.dark ? "Helle Darstellung" : "Dunkle Darstellung"} @click=${() => this.setDark(!this.dark)}>${icon("theme", 20)}</button>`}
 					<button class="tb-btn ${this.fullscreen ? "tb-on" : ""}" title="Vollbild" @click=${() => this.toggleFullscreen()}>${icon("fullscreen", 20)}</button>
 					${user ? html`<span class="tb-user" title=${user.login ? user.name : `Angemeldet als ${user.name}`}>${icon("user", 18)}<span>${user.name}</span></span>
 						${user.logout ? html`<button class="tb-btn tb-logout" title="Abmelden" @click=${() => user.logout!()}>${icon("logout", 20)}</button>` : nothing}
