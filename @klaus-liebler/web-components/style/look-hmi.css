@@ -1,0 +1,441 @@
+/* Inhalte der Arbeitsbereiche im HMI-Erscheinungsbild (AppShellOptions.look = "hmi", s. ui-shell/src/ui/look-hmi.css):
+   dunkle Glas-Karten mit duennem leuchtendem Rand, Beschriftungen in Monospace-Versalien, Zustaende als
+   leuchtende Pillen. Alles unter html[data-look="hmi"], das klassische Erscheinungsbild bleibt unveraendert. */
+
+html[data-look="hmi"] {
+  --ws-radius: 14px;
+  --ws-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 28px rgba(0, 0, 0, 0.35);
+  --ws-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(34, 211, 238, 0.35), 0 0 22px rgba(34, 211, 238, 0.15), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --ws-lamp-on: #fbbf24;
+  --ws-lamp-on-soft: rgba(251, 191, 36, 0.16);
+  --ws-lamp-on-text: #fde68a;
+}
+
+/* ---------------------------------------------------------------- Ueberschriften */
+
+html[data-look="hmi"] screen-workspace h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #f1f7fd;
+}
+
+html[data-look="hmi"] screen-workspace h2 {
+  color: var(--ui-color-text-secondary);
+  font-weight: 500;
+}
+
+html[data-look="hmi"] screen-workspace h3 {
+  font: var(--hmi-label-font);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ui-color-accent-text);
+}
+
+html[data-look="hmi"] screen-workspace h1.dangerous {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ui-color-error-text);
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.18), rgba(244, 63, 94, 0.04));
+  border: 1px solid rgba(244, 63, 94, 0.5);
+  border-left: 4px solid var(--hmi-red);
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.15);
+}
+
+/* ---------------------------------------------------------------- Tabellen als Glas-Karten */
+
+html[data-look="hmi"] screen-workspace table:not(.term-table) {
+  background: var(--hmi-card-bg);
+  border-color: var(--ui-color-border-soft);
+  backdrop-filter: blur(6px);
+}
+
+html[data-look="hmi"] screen-workspace table:not(.term-table) th {
+  font: var(--hmi-label-font);
+  letter-spacing: 0.12em;
+  color: var(--ui-color-text-muted);
+  background: rgba(8, 18, 30, 0.55);
+}
+
+html[data-look="hmi"] screen-workspace table:not(.term-table) tbody tr:hover td {
+  background: rgba(34, 211, 238, 0.06);
+}
+
+html[data-look="hmi"] screen-workspace table:not(.term-table) td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- Buttons */
+
+html[data-look="hmi"] screen-workspace button,
+html[data-look="hmi"] screen-workspace input[type="button"],
+html[data-look="hmi"] screen-workspace input[type="file"]::file-selector-button {
+  color: var(--ui-color-text-primary);
+  background: linear-gradient(180deg, rgba(28, 50, 76, 0.9), rgba(18, 34, 52, 0.9));
+  border-color: var(--ui-color-border);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html[data-look="hmi"] screen-workspace button:hover:not(:disabled),
+html[data-look="hmi"] screen-workspace input[type="button"]:hover:not(:disabled),
+html[data-look="hmi"] screen-workspace input[type="file"]::file-selector-button:hover {
+  background: linear-gradient(180deg, rgba(34, 64, 94, 0.95), rgba(22, 42, 64, 0.95));
+  border-color: rgba(34, 211, 238, 0.6);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+}
+
+html[data-look="hmi"] screen-workspace button.primary,
+html[data-look="hmi"] screen-workspace input[type="button"].primary {
+  color: var(--ui-color-accent-text);
+  background: rgba(34, 211, 238, 0.14);
+  border-color: var(--hmi-cyan);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+}
+
+html[data-look="hmi"] screen-workspace button.primary:hover:not(:disabled),
+html[data-look="hmi"] screen-workspace input[type="button"].primary:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(34, 211, 238, 0.26);
+  border-color: var(--hmi-cyan);
+}
+
+html[data-look="hmi"] screen-workspace button.danger,
+html[data-look="hmi"] screen-workspace input[type="button"].danger {
+  color: var(--ui-color-error-text);
+  background: rgba(244, 63, 94, 0.16);
+  border-color: var(--hmi-red);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.22);
+}
+
+/* Segment-Schalter: dunkle Leiste, die gewaehlte Taste leuchtet */
+html[data-look="hmi"] screen-workspace .segmented {
+  background: rgba(6, 14, 24, 0.6);
+  border-color: var(--ui-color-border-soft);
+  border-radius: 999px;
+}
+
+html[data-look="hmi"] screen-workspace .segmented > button {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 999px;
+  box-shadow: none;
+  color: var(--ui-color-text-muted);
+}
+
+html[data-look="hmi"] screen-workspace .segmented > button:hover:not(:disabled) {
+  color: var(--ui-color-text-primary);
+  background: rgba(34, 211, 238, 0.08);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-look="hmi"] screen-workspace .segmented > button.active,
+html[data-look="hmi"] screen-workspace .segmented > button.active:hover:not(:disabled) {
+  color: var(--ui-color-accent-text);
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.7);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+}
+
+/* Umschalter und ausgewaehlte Knoepfe */
+html[data-look="hmi"] screen-workspace button.active {
+  color: var(--ui-color-accent-text);
+  background: rgba(34, 211, 238, 0.14);
+  border-color: var(--hmi-cyan);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+}
+
+html[data-look="hmi"] screen-workspace button.active:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.22);
+}
+
+html[data-look="hmi"] button.withsvg > svg {
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+/* ---------------------------------------------------------------- Eingabefelder */
+
+html[data-look="hmi"] screen-workspace input[type="text"],
+html[data-look="hmi"] screen-workspace input[type="number"],
+html[data-look="hmi"] screen-workspace input[type="password"],
+html[data-look="hmi"] screen-workspace input[type="search"],
+html[data-look="hmi"] screen-workspace select {
+  color: var(--ui-color-text-primary);
+  background: rgba(6, 14, 24, 0.65);
+  border-color: var(--ui-color-border-input);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-look="hmi"] screen-workspace input[type="text"]:focus,
+html[data-look="hmi"] screen-workspace input[type="number"]:focus,
+html[data-look="hmi"] screen-workspace input[type="password"]:focus,
+html[data-look="hmi"] screen-workspace select:focus {
+  border-color: var(--hmi-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15), 0 0 14px rgba(34, 211, 238, 0.2);
+}
+
+html[data-look="hmi"] screen-workspace select option {
+  background: #0f1e2e;
+  color: var(--ui-color-text-primary);
+}
+
+html[data-look="hmi"] screen-workspace progress {
+  background: rgba(4, 10, 18, 0.7);
+  box-shadow: inset 0 0 0 1px var(--ui-color-border-soft);
+}
+
+html[data-look="hmi"] screen-workspace progress::-webkit-progress-bar {
+  background: rgba(4, 10, 18, 0.7);
+}
+
+html[data-look="hmi"] screen-workspace progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #0e7490, var(--hmi-cyan));
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+}
+
+html[data-look="hmi"] screen-workspace progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #0e7490, var(--hmi-cyan));
+}
+
+/* ---------------------------------------------------------------- Aufklappbare Gruppen (Apps der Station) */
+
+html[data-look="hmi"] div.accordion {
+  position: relative;
+  background: var(--hmi-card-bg);
+  border-color: var(--ui-color-border-soft);
+  backdrop-filter: blur(6px);
+}
+
+/* farbige Kante links, je Gruppe reihum eine Akzentfarbe (wie die Karten der Referenz) */
+html[data-look="hmi"] div.accordion::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--acc, var(--hmi-cyan));
+  box-shadow: 0 0 10px var(--acc, var(--hmi-cyan));
+}
+
+html[data-look="hmi"] div.accordion:nth-of-type(5n + 2) { --acc: var(--hmi-green); }
+html[data-look="hmi"] div.accordion:nth-of-type(5n + 3) { --acc: var(--hmi-amber); }
+html[data-look="hmi"] div.accordion:nth-of-type(5n + 4) { --acc: var(--hmi-violet); }
+html[data-look="hmi"] div.accordion:nth-of-type(5n + 5) { --acc: var(--hmi-orange); }
+
+html[data-look="hmi"] div.accordion:has(> button.active) {
+  border-color: color-mix(in srgb, var(--acc, var(--hmi-cyan)) 45%, transparent);
+}
+
+html[data-look="hmi"] screen-workspace div.accordion > button,
+html[data-look="hmi"] screen-workspace div.accordion > button.active {
+  color: var(--ui-color-text-primary);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+html[data-look="hmi"] screen-workspace div.accordion > button:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.05);
+  box-shadow: none;
+}
+
+html[data-look="hmi"] screen-workspace div.accordion > button.active {
+  border-bottom: 1px solid var(--ui-color-border-soft);
+}
+
+html[data-look="hmi"] div.accordion > button > span:first-child {
+  color: var(--acc, var(--hmi-cyan));
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc, var(--hmi-cyan)) 60%, transparent);
+}
+
+html[data-look="hmi"] div.accordion > button.active > span:first-child {
+  color: var(--acc, var(--hmi-cyan));
+  background: color-mix(in srgb, var(--acc, var(--hmi-cyan)) 15%, transparent);
+  box-shadow: inset 0 0 0 1px var(--acc, var(--hmi-cyan)), 0 0 10px color-mix(in srgb, var(--acc, var(--hmi-cyan)) 50%, transparent);
+}
+
+html[data-look="hmi"] screen-workspace div.accordion > button > input[type="button"] {
+  font-family: var(--ui-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ui-color-text-muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-look="hmi"] screen-workspace div.accordion > button > input[type="button"]:hover:not(:disabled) {
+  color: var(--ui-color-accent-text);
+  background: rgba(34, 211, 238, 0.08);
+  border-color: rgba(34, 211, 238, 0.5);
+}
+
+html[data-look="hmi"] screen-workspace div.accordion > div > table {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+html[data-look="hmi"] screen-workspace tr.app td:nth-child(2) {
+  color: var(--ui-color-accent-text);
+  opacity: 0.75;
+}
+
+/* Lampe an: leuchtendes Bernstein (wie die ausgeloeste Vorwarnung der Referenz) */
+html[data-look="hmi"] screen-workspace button.sensact-control.active:not(.icon-only) {
+  color: var(--ws-lamp-on-text);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.22), rgba(120, 80, 10, 0.25));
+  border-color: var(--ws-lamp-on);
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.35), inset 0 0 10px rgba(251, 191, 36, 0.12);
+}
+
+html[data-look="hmi"] screen-workspace button.sensact-control.active:not(.icon-only) > svg path {
+  fill: #fbbf24;
+}
+
+html[data-look="hmi"] screen-workspace button.sensact-control > svg path {
+  fill: var(--ui-color-text-muted);
+}
+
+/* Rollladen: fahrende Richtung leuchtet cyan */
+html[data-look="hmi"] screen-workspace button.sensact-control.icon-only.active {
+  color: #ecfeff;
+  background: rgba(34, 211, 238, 0.24);
+  border-color: var(--hmi-cyan);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
+}
+
+/* ---------------------------------------------------------------- Ein-/Ausgaenge (nodemaster) */
+
+html[data-look="hmi"] screen-workspace .io-range > h3 {
+  text-transform: none; /* Bausteinname mit Hex-Adresse (pca9555@0x20) */
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-look="hmi"] screen-workspace .io-range > h3::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hmi-cyan);
+  box-shadow: 0 0 8px var(--hmi-cyan);
+}
+
+html[data-look="hmi"] .input-value-zero {
+  color: var(--ui-color-text-muted);
+}
+
+html[data-look="hmi"] screen-workspace table td.input-value-active {
+  color: var(--hmi-green);
+  background: rgba(52, 211, 153, 0.1);
+  text-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+}
+
+/* ---------------------------------------------------------------- Startseite mit Kacheln */
+
+html[data-look="hmi"] screen-workspace .ws-tiles-group {
+  font: var(--hmi-label-font);
+  letter-spacing: 0.16em;
+  color: var(--ui-color-text-muted);
+}
+
+html[data-look="hmi"] screen-workspace .ws-tiles > :nth-child(5n + 1) { --acc: var(--hmi-cyan); }
+html[data-look="hmi"] screen-workspace .ws-tiles > :nth-child(5n + 2) { --acc: var(--hmi-green); }
+html[data-look="hmi"] screen-workspace .ws-tiles > :nth-child(5n + 3) { --acc: var(--hmi-violet); }
+html[data-look="hmi"] screen-workspace .ws-tiles > :nth-child(5n + 4) { --acc: var(--hmi-amber); }
+html[data-look="hmi"] screen-workspace .ws-tiles > :nth-child(5n + 5) { --acc: var(--hmi-orange); }
+
+html[data-look="hmi"] screen-workspace button.ws-tile {
+  min-height: 96px;
+  background: var(--hmi-card-bg);
+  border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent);
+  border-top: 2px solid var(--acc);
+  box-shadow: var(--ws-shadow);
+  backdrop-filter: blur(6px);
+}
+
+html[data-look="hmi"] screen-workspace button.ws-tile:hover:not(:disabled) {
+  background: var(--hmi-card-bg);
+  border-color: var(--acc);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--acc) 30%, transparent), 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+html[data-look="hmi"] screen-workspace .ws-tile > svg {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--acc) 10%, rgba(6, 14, 24, 0.6));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 60%, transparent), 0 0 12px color-mix(in srgb, var(--acc) 25%, transparent);
+}
+
+html[data-look="hmi"] screen-workspace .ws-tile-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f1f7fd;
+}
+
+/* ---------------------------------------------------------------- Snackbar, Dialoge */
+
+html[data-look="hmi"] #snackbar {
+  color: var(--ui-color-text-primary);
+  background: rgba(10, 20, 32, 0.94);
+  border: 1px solid var(--ui-color-border);
+  box-shadow: var(--ui-shadow-popup);
+}
+
+html[data-look="hmi"] dialog {
+  color: var(--ui-color-text-primary);
+  background: linear-gradient(180deg, #13263a, #0d1b2b);
+  border: 1px solid var(--ui-color-border);
+  box-shadow: var(--ui-shadow-popup);
+}
+
+html[data-look="hmi"] dialog.simple > main > section:nth-child(1):has(.info) {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+html[data-look="hmi"] dialog > footer > button:first-child,
+html[data-look="hmi"] dialog > footer > input[type="button"]:first-child {
+  color: var(--ui-color-accent-text);
+  background: rgba(34, 211, 238, 0.14);
+  border-color: var(--hmi-cyan);
+}
+
+html[data-look="hmi"] dialog > footer > input[type="button"]:only-child[value="Abbrechen"] {
+  color: var(--ui-color-text-primary);
+  background: var(--ui-btn-neutral-inactive);
+  border-color: var(--ui-color-border);
+}
+
+html[data-look="hmi"] .diag-box-win {
+  background: linear-gradient(180deg, #13263a, #0d1b2b);
+}
+
+/* ---------------------------------------------------------------- Terminal */
+
+html[data-look="hmi"] screen-workspace .term-toolbar {
+  background: rgba(12, 24, 38, 0.92);
+}
+
+html[data-look="hmi"] screen-workspace .term-log {
+  background: rgba(6, 12, 20, 0.85);
+}
+
+html[data-look="hmi"] screen-workspace .term-table tr:hover {
+  background: rgba(34, 211, 238, 0.06);
+}
+
+html[data-look="hmi"] screen-workspace .term-l1 { background: rgba(244, 63, 94, 0.12) !important; }
+html[data-look="hmi"] screen-workspace .term-l1 td { color: var(--ui-color-error-text); }
+html[data-look="hmi"] screen-workspace .term-l2 { background: rgba(251, 191, 36, 0.1) !important; }
+html[data-look="hmi"] screen-workspace .term-l2 td { color: var(--ui-color-warn-text); }
+html[data-look="hmi"] screen-workspace .term-console {
+  background: #040a12;
+  border-top-color: var(--ui-color-border-soft);
+}
+html[data-look="hmi"] screen-workspace .term-prompt { border-top-color: var(--ui-color-border-soft); }
+html[data-look="hmi"] screen-workspace .term-prompt span { color: var(--hmi-cyan); text-shadow: 0 0 8px rgba(34, 211, 238, 0.6); }

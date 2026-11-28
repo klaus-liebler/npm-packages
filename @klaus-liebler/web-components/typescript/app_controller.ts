@@ -92,6 +92,8 @@ export interface AppShellOptions {
   hostLabel?: string;
   /** Glocke in der Titelleiste, z. B. Warnungen im Firmware-Log. */
   notifications?: ShellNotifications;
+  /** Erscheinungsbild: "classic" (hell, Standard) oder "hmi" (dunkles Leitwarten-Design, s. ui-shell/ui/look-hmi.css). */
+  look?: "classic" | "hmi";
 }
 
 // 'data' ist immer ein bereits vollstaendig gerahmter Frame (8-Byte-Kopf inkl.) -- AppController
@@ -428,6 +430,7 @@ export class AppController implements IAppManagement, IScreenControllerHost {
       logoSvg: this.shellOptions.logoSvg,
       hostLabel: this.shellOptions.hostLabel,
       notifications: this.shellOptions.notifications,
+      look: this.shellOptions.look,
       connection: {
         state: () => this.connectionState(),
         onChange: (cb) => { this.connectionListeners.push(cb); },

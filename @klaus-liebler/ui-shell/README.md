@@ -13,6 +13,10 @@ Anwendungsfenster und Design-System der Weboberflächen von factory_in_a_box, se
 - `shell/dialogs.ts`, `shell/icons.ts` (`icon(name, size)`), `shell/router.ts` (History-API, optional Hash).
 - `ui/base.css`, `ui/components.css`, `ui/tokens.css` – Grundstil; Dunkelmodus als seitenweite Invertierung
   (`html[data-theme="dark"]`), Ausnahmen invertieren sich zurück.
+- `ui/look-hmi.css` – optionales dunkles Leitwarten-Erscheinungsbild (Navy, leuchtende Cyan/Grün/Bernstein/Rot-
+  Akzente, Glas-Karten, Pillen): `Start({ ..., look: "hmi" })` setzt `html[data-look="hmi"]` und blendet den
+  Hell/Dunkel-Umschalter aus. Alles ist auf dieses Attribut beschränkt, ohne die Option bleibt der klassische Look.
+  Die Inhalte der Arbeitsbereiche ziehen in `@klaus-liebler/web-components/style/look-hmi.css` nach.
 
 Keine Paket-Übersetzung: die Quellen werden direkt importiert (`"exports": {"./*": "./src/*"}`). Für
 Verbraucher per `file:`-Link:
