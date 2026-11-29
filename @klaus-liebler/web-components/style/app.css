@@ -94,6 +94,25 @@ screen-workspace h1.dangerous {
   border-radius: var(--ui-radius-lg);
 }
 
+/* Rahmen um alle Eingriffe (Systemseite, CAN-Bus-Stationen flashen): h1.dangerous ist seine Kopfzeile,
+   die gefaehrlichen Abschnitte (Stationspaket, Firmware, Neustart, ...) stehen darin. */
+screen-workspace .danger-zone {
+  margin-top: 36px;
+  padding: 0 16px 16px;
+  border: 1px solid #fecaca;
+  border-left: 4px solid var(--ui-color-error);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-error-soft);
+}
+
+screen-workspace .danger-zone > h1.dangerous {
+  margin: 0 -16px 4px;
+  border: none;
+  border-bottom: 1px solid #fecaca;
+  border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
+  background: transparent;
+}
+
 screen-workspace h1.dangerous::before {
   content: "⚠";
   font-size: 18px;

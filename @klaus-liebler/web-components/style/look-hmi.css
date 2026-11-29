@@ -42,6 +42,20 @@ html[data-look="hmi"] screen-workspace h1.dangerous {
   box-shadow: 0 0 18px rgba(244, 63, 94, 0.15);
 }
 
+html[data-look="hmi"] screen-workspace .danger-zone {
+  border: 1px solid rgba(244, 63, 94, 0.5);
+  border-left: 4px solid var(--hmi-red);
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.10), rgba(244, 63, 94, 0.03));
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.15);
+}
+
+html[data-look="hmi"] screen-workspace .danger-zone > h1.dangerous {
+  border: none;
+  border-bottom: 1px solid rgba(244, 63, 94, 0.35);
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.18), rgba(244, 63, 94, 0.04));
+  box-shadow: none;
+}
+
 /* ---------------------------------------------------------------- Tabellen als Glas-Karten */
 
 html[data-look="hmi"] screen-workspace table:not(.term-table) {

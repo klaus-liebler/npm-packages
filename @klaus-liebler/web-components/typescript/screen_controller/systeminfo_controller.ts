@@ -220,6 +220,7 @@ export class SystemController extends ScreenController {
         </table>
 
 
+        <div class="danger-zone">
         <h1 class="dangerous">Achtung: Eingriffe in die Station</h1>
         <h2>Stationspaket (Konfiguration und Weboberfläche)</h2>
         <table>
@@ -269,6 +270,7 @@ export class SystemController extends ScreenController {
                 </tr>
             </tbody>
         </table>
+        </div>
 
     `
 

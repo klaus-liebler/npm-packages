@@ -204,9 +204,13 @@ export class AppController implements IAppManagement, IScreenControllerHost {
   private sendMessage(m:BufferedMessage){
     console.debug(`Send message of namespaceId ${m.namespaceId} with length ${m.data.byteLength} to server`)
 
-    if(m.maxLockingTimeMs==0){
-      this.lockingNamespaceId=null;
-    }else{
+    // Nur eine sperrende Nachricht (maxLockingTimeMs > 0) aendert die Sperre. Eine nicht sperrende
+    // darf eine laufende NICHT aufheben: frueher setzte sie lockingNamespaceId auf null, Wartekreis und
+    // Timeout liefen aber weiter - die Antwort auf die sperrende Anfrage beendete den Kreis dann nicht
+    // mehr, nach dem Timeout kam "Die Station hat nicht geantwortet". Typisch beim Seitenstart: die
+    // Pufferliste enthaelt z. B. RequestSystemData (30 s) und danach RequestLogHistory (ohne Sperre).
+    if(m.maxLockingTimeMs>0){
+      if (this.modalSpinnerTimeoutHandle >= 0) clearTimeout(this.modalSpinnerTimeoutHandle);
       this.lockingNamespaceId=m.namespaceId;
       this.setModal(true)
       this.modalSpinnerTimeoutHandle = <number>(<unknown>setTimeout(() => this.modalSpinnerTimeout(), m.maxLockingTimeMs)) //casting to make TypeScript happy
@@ -346,6 +350,8 @@ export class AppController implements IAppManagement, IScreenControllerHost {
   }
 
   private modalSpinnerTimeout() {
+    this.lockingNamespaceId = null;
+    this.modalSpinnerTimeoutHandle = -1;
     this.setModal(false);
     this.ShowDialog(new OkDialog(Severity.ERROR, "Die Station hat nicht geantwortet."));
   }
