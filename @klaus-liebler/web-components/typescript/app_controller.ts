@@ -25,7 +25,7 @@ import * as cfg from "@generated/runtimeconfig_ts"
 import { decodeError, FLAG_ERROR, HEADER_SIZE, readHeader } from "@generated/wsprotocol_ts/ws-protocol"
 import { WEBUI_VERSION_URL } from "./utils/constants"
 import { FirmwareLog, isWarningOrError } from "./utils/firmware_log"
-import { TerminalScreenController, type TerminalCommand } from "./screen_controller/terminal_controller"
+import { TerminalScreenController, type TerminalCommand, type TerminalOptions } from "./screen_controller/terminal_controller"
 
 /** Ein Bildschirm als Arbeitsbereich der Shell. */
 export interface ScreenWorkspace {
@@ -300,12 +300,12 @@ export class AppController implements IAppManagement, IScreenControllerHost {
   /**
    * Firmware-Log (opt-in, die Firmware braucht das FirmwareLogPlugin des Webmanagers): Arbeitsbereich
    * "Terminal" mit Log und Konsole, dazu die Glocke in der Titelleiste fuer neue Warnungen und Fehler.
-   * commands: zusaetzliche Konsolenbefehle des Projekts.
+   * commands: zusaetzliche Konsolenbefehle des Projekts; terminal.hideFilters: Ausblende-Schalter im Ribbon.
    */
-  public AddTerminal(commands: TerminalCommand[] = [], workspace: ScreenWorkspaceOptions = {}): FirmwareLog {
+  public AddTerminal(commands: TerminalCommand[] = [], workspace: ScreenWorkspaceOptions = {}, terminal: TerminalOptions = {}): FirmwareLog {
     const log = new FirmwareLog(this);
     const pattern = new RegExp("^/terminal$");
-    this.AddScreenController("terminal", pattern, html`<span>Terminal</span>`, new TerminalScreenController(this, log, commands),
+    this.AddScreenController("terminal", pattern, html`<span>Terminal</span>`, new TerminalScreenController(this, log, commands, terminal),
       { title: "Terminal", icon: "terminal", group: "Diagnose", description: "Firmware-Log und Befehle", ...workspace });
     this.shellOptions.notifications ??= {
       initial: () => log.Entries.filter(isWarningOrError).length,

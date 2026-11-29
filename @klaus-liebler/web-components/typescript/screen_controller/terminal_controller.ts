@@ -20,6 +20,21 @@ export interface TerminalCommand {
 
 type ConsoleKind = "in" | "out" | "err";
 
+/** Ausblende-Filter des Projekts (z. B. die Heartbeats der Standby-Netzteile): ein Schalter im Ribbon,
+ *  der alle Zeilen verbirgt, deren Tag oder Text `needle` enthaelt (Gross-/Kleinschreibung egal). */
+export interface TerminalHideFilter {
+    id: string;
+    label: string;
+    title?: string;
+    needle: string;
+    /** Beim Start aktiv (Standard: true). */
+    active?: boolean;
+}
+
+export interface TerminalOptions {
+    hideFilters?: TerminalHideFilter[];
+}
+
 const MAX_ROWS = 1000;
 const MAX_CONSOLE_LINES = 200;
 
@@ -38,9 +53,12 @@ export class TerminalScreenController extends ScreenController {
     private readonly consoleRef: Ref<HTMLDivElement> = createRef();
     private unsubscribe: (() => void) | null = null;
     private renderScheduled = false;
+    private readonly hideFilters: Array<TerminalHideFilter & { active: boolean }>;
 
-    constructor(appManagement: IAppManagement, private readonly log: FirmwareLog, commands: TerminalCommand[] = []) {
+    constructor(appManagement: IAppManagement, private readonly log: FirmwareLog, commands: TerminalCommand[] = [],
+                options: TerminalOptions = {}) {
         super(appManagement);
+        this.hideFilters = (options.hideFilters ?? []).map((f) => ({ ...f, active: f.active ?? true }));
         for (const c of [...this.builtinCommands(), ...commands]) this.commands.set(c.name, c);
     }
 
@@ -68,9 +86,14 @@ export class TerminalScreenController extends ScreenController {
     // ---- Darstellung ---------------------------------------------------------------------------------
     private visibleEntries(): LogEntry[] {
         const needle = this.search.trim().toLowerCase();
+        const hidden = this.hideFilters.filter((f) => f.active).map((f) => f.needle.toLowerCase());
         const all = this.paused ? this.log.Entries.slice(0, this.pausedAt) : this.log.Entries;
-        const shown = all.filter((e) => e.level <= this.maxLevel &&
-            (!needle || e.tag.toLowerCase().includes(needle) || e.text.toLowerCase().includes(needle)));
+        const shown = all.filter((e) => {
+            if (e.level > this.maxLevel) return false;
+            const tag = e.tag.toLowerCase(), text = e.text.toLowerCase();
+            if (hidden.some((h) => tag.includes(h) || text.includes(h))) return false;
+            return !needle || tag.includes(needle) || text.includes(needle);
+        });
         return shown.length > MAX_ROWS ? shown.slice(shown.length - MAX_ROWS) : shown;
     }
 
@@ -153,6 +176,11 @@ export class TerminalScreenController extends ScreenController {
                     level(2, "Warnungen", "Fehler und Warnungen"),
                     level(3, "Info", "Ohne Debug/Verbose"),
                     level(5, "Alles", "Alle Zeilen"),
+                    ...this.hideFilters.map((f): RibbonCommand => ({
+                        id: `hide-${f.id}`, label: f.label, icon: "filter", size: "small", active: f.active,
+                        title: f.title ?? `Zeilen mit "${f.needle}" ausblenden`,
+                        run: () => { f.active = !f.active; this.updateRibbon(); this.scheduleRender(); },
+                    })),
                 ] },
                 { label: "Gerät", commands: [
                     { id: "history", label: "Neu laden", icon: "refresh", title: "Puffer des Geräts erneut anfordern", run: () => this.log.RequestHistory() },
