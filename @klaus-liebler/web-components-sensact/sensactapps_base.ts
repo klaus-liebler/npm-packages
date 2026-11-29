@@ -313,6 +313,19 @@ export class SoundApplication extends SensactApplication {
   // generierter Mapping-Mechanismus dafuer vorhanden, s. dortigen Kommentar).
   private static readonly SOUND_NAMES = ['Dingdong', 'Sirene', 'Positiv', 'Negativ'];
 
+  /** Lautstaerke 0..65535 der App -> Anzeige; der Codec nimmt >> 8, 0,25 dB je Schritt, 255 = 0 dB. */
+  private static volumeToDbString(v: number | undefined): string {
+    const v8 = (v ?? 0) >> 8;
+    return v8 === 0 ? "stumm" : `${((v8 - 255) / 4).toFixed(1).replace(".", ",")} dB`;
+  }
+
+  /** Wert eines Schiebereglers live in das <span> davor schreiben (das Template rendert nur einmal). */
+  private static showValue(e: Event, format: (v: number) => string) {
+    const input = e.target as HTMLInputElement;
+    const span = input.previousElementSibling;
+    if (span) span.textContent = format(input.valueAsNumber);
+  }
+
   private static quarterHourToTimeString(q: number): string {
     const h = Math.floor(q / 4).toString().padStart(2, '0');
     const m = ((q % 4) * 15).toString().padStart(2, '0');
@@ -324,10 +337,10 @@ export class SoundApplication extends SensactApplication {
   <select ${ref(this.soundSelect)}>${SoundApplication.SOUND_NAMES.map(n => html`<option>${n}</option>`)}</select>
   <button ${ref(this.btnPlay)} class="${this.isPlaying ? 'active' : ''}" @click=${(e: MouseEvent) => this.onBtnPlay(e)} title="Abspielen">▶</button>
   <input ${ref(this.sliderElement)} @mouseup=${() => this.lastUserInteraction = Date.now()} @touchend=${() => this.lastUserInteraction = Date.now()} @change=${() => this.lastUserInteraction = Date.now()} @input=${() => this.onInputSlide()} type="range" min="256" max="65535" step="256" title="Lautstärke">
-  <label>Tag-Lautstärke <input ${ref(this.dayVolumeSlider)} type="range" min="0" max="65535" step="256" @change=${() => this.onDayVolume()}></label>
-  <label>Nacht-Lautstärke <input ${ref(this.nightVolumeSlider)} type="range" min="0" max="65535" step="256" @change=${() => this.onNightVolume()}></label>
-  <label>Tag ab ${SoundApplication.quarterHourToTimeString(this.dayStartSlider.value?.valueAsNumber ?? 0)} <input ${ref(this.dayStartSlider)} type="range" min="0" max="95" step="1" @change=${() => this.onDayStart()}></label>
-  <label>Tag bis ${SoundApplication.quarterHourToTimeString(this.dayEndSlider.value?.valueAsNumber ?? 0)} <input ${ref(this.dayEndSlider)} type="range" min="0" max="95" step="1" @change=${() => this.onDayEnd()}></label>
+  <label>Tag-Lautstärke <span>${SoundApplication.volumeToDbString(this.dayVolumeSlider.value?.valueAsNumber)}</span> <input ${ref(this.dayVolumeSlider)} type="range" min="0" max="65535" step="256" @input=${(e: Event) => SoundApplication.showValue(e, SoundApplication.volumeToDbString)} @change=${() => this.onDayVolume()}></label>
+  <label>Nacht-Lautstärke <span>${SoundApplication.volumeToDbString(this.nightVolumeSlider.value?.valueAsNumber)}</span> <input ${ref(this.nightVolumeSlider)} type="range" min="0" max="65535" step="256" @input=${(e: Event) => SoundApplication.showValue(e, SoundApplication.volumeToDbString)} @change=${() => this.onNightVolume()}></label>
+  <label>Tag ab <span>${SoundApplication.quarterHourToTimeString(this.dayStartSlider.value?.valueAsNumber ?? 0)}</span> <input ${ref(this.dayStartSlider)} type="range" min="0" max="95" step="1" @input=${(e: Event) => SoundApplication.showValue(e, SoundApplication.quarterHourToTimeString)} @change=${() => this.onDayStart()}></label>
+  <label>Tag bis <span>${SoundApplication.quarterHourToTimeString(this.dayEndSlider.value?.valueAsNumber ?? 0)}</span> <input ${ref(this.dayEndSlider)} type="range" min="0" max="95" step="1" @input=${(e: Event) => SoundApplication.showValue(e, SoundApplication.quarterHourToTimeString)} @change=${() => this.onDayEnd()}></label>
   <button @click=${() => this.onSave()}>💾 Speichern</button>
   `
   private onBtnMute(_e: MouseEvent) {
