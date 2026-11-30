@@ -106,6 +106,7 @@ export class AppController implements IAppManagement, IScreenControllerHost {
 
   private namespaceId2listener = new Map<number, Array<IMessageListener>>();
   private lockingNamespaceId:number|null=null;
+  private nextCorrelationId = 0;
   private socket: WebSocket | null = null;
   private reconnectTimeoutHandle: number = -1;
   private isCurrentlyDisconnected: boolean = false;
@@ -192,6 +193,16 @@ export class AppController implements IAppManagement, IScreenControllerHost {
   // nicht migrierte Flatbuffers-Consumer -- vom Aufrufer selbst zusammengesetzt) -- AppController
   // haengt selbst keinen weiteren Praefix mehr an.
   public SendFrame(namespaceId: number, bytes: Uint8Array, maxLockingTimeMs: number=0):void{
+    // Anfragen mit correlationId 0 beantwortet das Geraet bei einem Fehler gar nicht (Responder::Error) -
+    // der Wartekreis lief dann bis zum Timeout. Darum bekommt jede Anfrage ohne eigene correlationId
+    // (Kopf: namespaceId, messageTypeId, correlationId, flags; je u16, little endian) eine fortlaufende.
+    if (bytes.byteLength >= HEADER_SIZE) {
+      const header = new DataView(bytes.buffer, bytes.byteOffset, HEADER_SIZE);
+      if (header.getUint16(4, true) == 0) {
+        this.nextCorrelationId = this.nextCorrelationId >= 0xFFFF ? 1 : this.nextCorrelationId + 1;
+        header.setUint16(4, this.nextCorrelationId, true);
+      }
+    }
     var m=new BufferedMessage(bytes, namespaceId, maxLockingTimeMs)
     if (!this.socket || this.socket.readyState != this.socket.OPEN) {
       console.info('sendWebsocketMessage --> not OPEN --> buffering')
@@ -238,10 +249,16 @@ export class AppController implements IAppManagement, IScreenControllerHost {
     const { namespaceId, messageTypeId } = header;
     console.debug(`A message of namespaceId ${namespaceId}/messageTypeId ${messageTypeId} with length ${arrayBuffer.byteLength} has arrived: ${ArrayBufferToHexString(arrayBuffer)} .`)
     if (header.flags & FLAG_ERROR) {
-      // an error reply: not a message of that type for the listeners (the requests here carry correlation 0,
-      // so the device sends none - logged in case it does)
+      // Fehlerantwort (SendFrame gibt jeder Anfrage eine correlationId, darum kommt sie): keine Nachricht
+      // dieses Typs fuer die Listener; wartet der Wartekreis auf diesen Namespace, endet er mit der Meldung.
       const e = decodeError(view);
       console.warn(`Error reply ${e.code} from the device for namespaceId ${namespaceId}/messageTypeId ${messageTypeId}: ${e.message}`)
+      if (this.lockingNamespaceId == namespaceId) {
+        clearTimeout(this.modalSpinnerTimeoutHandle)
+        this.lockingNamespaceId = null
+        this.setModal(false)
+        this.ShowDialog(new OkDialog(Severity.ERROR, `Die Station hat die Anfrage abgelehnt: ${e.message} (Code ${e.code})`));
+      }
       return;
     }
     if (this.lockingNamespaceId==namespaceId) {
