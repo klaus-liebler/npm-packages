@@ -143,6 +143,166 @@ export async function choiceDialog(o: { title: string; message?: string | string
 	return (await show({ title: o.title, message: o.message, choices: [{ id: "\0cancel", label: "Abbrechen" }, ...o.choices] }).then((r) => (r.id === "\0cancel" ? null : r.id)));
 }
 
+export interface ListDialogItem {
+	id: string;
+	label: string;
+	/** Shown right of the label, muted (a size, a date). */
+	detail?: string;
+	/** Items of the same group are listed under its heading, in the order of their first item. */
+	group?: string;
+	/** Offered for deletion (with `remove`). */
+	removable?: boolean;
+}
+
+/** Picks one item of a list (e.g. a file to open): a click selects, a double click or Enter opens, the
+ *  primary button opens the selected one. `remove`: deletes an item (after a confirmation), the reason it
+ *  failed or null; the item then leaves the list. Resolves with the chosen id; null: cancelled. */
+export async function listDialog(o: {
+	title: string; message?: string | string[]; items: ListDialogItem[]; confirm?: string;
+	/** Shown when the list is empty. */
+	empty?: string;
+	remove?: (item: ListDialogItem) => Promise<string | null>;
+}): Promise<string | null> {
+	return new Promise((resolve) => {
+		const dialog = document.createElement("dialog");
+		dialog.className = "ui-dialog ui-dialog-wide";
+		const form = document.createElement("form");
+		form.method = "dialog";
+		form.noValidate = true;
+		const h = document.createElement("h2");
+		h.textContent = o.title;
+		form.append(h);
+		for (const text of o.message === undefined ? [] : Array.isArray(o.message) ? o.message : [o.message]) {
+			const p = document.createElement("p");
+			p.textContent = text;
+			form.append(p);
+		}
+		const list = document.createElement("div");
+		list.className = "ui-dialog-list";
+		list.setAttribute("role", "listbox");
+		const problem = document.createElement("div");
+		problem.className = "ui-dialog-problem";
+		const buttons = document.createElement("div");
+		buttons.className = "ui-dialog-buttons";
+		const cancel = document.createElement("button");
+		cancel.type = "button";
+		cancel.textContent = "Abbrechen";
+		const removeButton = document.createElement("button");
+		removeButton.type = "button";
+		removeButton.textContent = "Löschen";
+		removeButton.className = "ui-dialog-left";
+		const open = document.createElement("button");
+		open.type = "submit";
+		open.className = "ui-dialog-primary";
+		open.textContent = o.confirm ?? "Öffnen";
+		if (o.remove) buttons.append(removeButton);
+		buttons.append(cancel, open);
+		form.append(list, problem, buttons);
+
+		let items = [...o.items];
+		let selected: string | null = null;
+		let result: string | null = null;
+		const rows = new Map<string, HTMLButtonElement>();
+		const choose = (id: string) => {
+			result = id;
+			dialog.close();
+		};
+		const select = (id: string | null) => {
+			selected = id;
+			for (const [rid, row] of rows) row.setAttribute("aria-selected", String(rid === id));
+			const item = items.find((i) => i.id === id);
+			open.disabled = !item;
+			removeButton.disabled = !item?.removable;
+			problem.textContent = "";
+		};
+		const render = () => {
+			list.replaceChildren();
+			rows.clear();
+			if (items.length === 0) {
+				const p = document.createElement("p");
+				p.className = "ui-dialog-list-empty";
+				p.textContent = o.empty ?? "Keine Einträge";
+				list.append(p);
+			}
+			// the order of the original list: a group keeps its place when its first item is deleted
+			const groups: (string | undefined)[] = [];
+			for (const i of o.items) if (!groups.includes(i.group)) groups.push(i.group);
+			for (const g of groups) {
+				if (g !== undefined) {
+					const head = document.createElement("div");
+					head.className = "ui-dialog-list-group";
+					head.textContent = g;
+					list.append(head);
+				}
+				for (const i of items.filter((x) => x.group === g)) {
+					const row = document.createElement("button");
+					row.type = "button";
+					row.className = "ui-dialog-list-item";
+					row.setAttribute("role", "option");
+					row.dataset.id = i.id;
+					const label = document.createElement("span");
+					label.textContent = i.label;
+					row.append(label);
+					if (i.detail) {
+						const d = document.createElement("span");
+						d.className = "ui-dialog-list-detail";
+						d.textContent = i.detail;
+						row.append(d);
+					}
+					row.addEventListener("click", () => select(i.id));
+					row.addEventListener("dblclick", () => choose(i.id));
+					row.addEventListener("keydown", (e) => {
+						if (e.key === "Enter") {
+							e.preventDefault();
+							choose(i.id);
+						} else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+							e.preventDefault();
+							const at = items.findIndex((x) => x.id === i.id) + (e.key === "ArrowDown" ? 1 : -1);
+							const next = items[Math.max(0, Math.min(items.length - 1, at))];
+							select(next.id);
+							rows.get(next.id)?.focus();
+						}
+					});
+					rows.set(i.id, row);
+					list.append(row);
+				}
+			}
+			select(items.some((i) => i.id === selected) ? selected : null);
+		};
+		render();
+
+		cancel.addEventListener("click", () => dialog.close());
+		removeButton.addEventListener("click", async () => {
+			const item = items.find((i) => i.id === selected);
+			if (!item || !o.remove) return;
+			if (!(await confirmDialog({ title: "Löschen", message: `„${item.label}“ löschen?`, confirm: "Löschen", danger: true }))) return;
+			const why = await o.remove(item);
+			if (why !== null) {
+				problem.textContent = why;
+				return;
+			}
+			items = items.filter((i) => i !== item);
+			selected = null;
+			render();
+		});
+		form.addEventListener("submit", (e) => {
+			e.preventDefault();
+			if (selected !== null) choose(selected);
+		});
+		dialog.append(form);
+		dialog.addEventListener("click", (e) => {
+			if (e.target === dialog) dialog.close();
+		});
+		dialog.addEventListener("close", () => {
+			dialog.remove();
+			resolve(result);
+		});
+		document.body.append(dialog);
+		dialog.showModal();
+		(list.querySelector("button") as HTMLButtonElement | null ?? cancel).focus();
+	});
+}
+
 /** A message to acknowledge. */
 export async function messageDialog(o: { title: string; message: string | string[] }): Promise<void> {
 	await show({ title: o.title, message: o.message, choices: [{ id: "ok", label: "OK", primary: true }] });

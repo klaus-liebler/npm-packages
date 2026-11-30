@@ -65,6 +65,8 @@ export interface ShellConfig {
 	user?: { name: string; logout?: () => void; login?: () => void };
 	/** Static text at the right end of the status bar, e.g. build information. */
 	statusInfo?: string;
+	/** A standing warning in the status bar for every app, e.g. relaxed security settings of the device. */
+	statusWarning?: { text: string; title?: string };
 	/** Called on a click on the logo. */
 	onLogoClick?: () => void;
 	/** The look of the whole web UI: "classic" (default, light with the inverting dark theme) or "hmi"
@@ -386,6 +388,7 @@ export class AppShell extends LitElement {
 		return html`
 			<footer class="shell-status" role="status">
 				${connection && ws ? html`<span class="sb-ws sb-ws-${ws}" title=${connection.title}><span class="sb-dot"></span>${AppShell.connText(ws)}</span>` : nothing}
+				${this.config.statusWarning ? html`<span class="sb-warn sb-shell-warning" title=${this.config.statusWarning.title ?? this.config.statusWarning.text}>⚠ ${this.config.statusWarning.text}</span>` : nothing}
 				${status && status.text ? html`<span class="sb-mode sb-mode-${status.kind}">${status.text}</span>` : ""}
 				${status?.extra ?? ""}
 				${this.config.statusInfo ? html`<span class="sb-right sb-info" title=${this.config.statusInfo}>${this.config.statusInfo}</span>` : nothing}

@@ -315,6 +315,14 @@ app-shell button { font-family: inherit; }
 	color: #fde68a;
 	font-weight: 600;
 }
+.shell-status .sb-shell-warning {
+	padding: 0 8px;
+	border-radius: 3px;
+	background: #b91c1c;
+	color: #fff;
+	white-space: nowrap;
+	cursor: help;
+}
 .shell-status .sb-right {
 	margin-left: auto;
 	opacity: 0.75;

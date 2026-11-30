@@ -78,6 +78,65 @@ dialog.ui-dialog::backdrop {
 .ui-dialog-buttons button:disabled {
 	opacity: 0.45;
 }
+.ui-dialog-buttons button.ui-dialog-left {
+	margin-right: auto;
+}
+
+/* listDialog: a list of items to pick one */
+dialog.ui-dialog.ui-dialog-wide {
+	min-width: min(520px, 94vw);
+	max-width: min(680px, 96vw);
+}
+.ui-dialog-list {
+	display: flex;
+	flex-direction: column;
+	max-height: min(60vh, 460px);
+	overflow-y: auto;
+	border: 1px solid var(--ui-color-border);
+	border-radius: var(--ui-radius-md);
+	padding: 4px;
+}
+.ui-dialog-list-group {
+	padding: 8px 8px 4px;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--ui-color-text-muted);
+}
+.ui-dialog-list-item {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 32px;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: var(--ui-radius-md);
+	background: transparent;
+	text-align: left;
+	font-size: var(--ui-font-size-md);
+	color: var(--ui-color-text-primary);
+	cursor: pointer;
+}
+.ui-dialog-list-item:hover {
+	background: rgba(37, 99, 235, 0.08);
+}
+.ui-dialog-list-item[aria-selected="true"] {
+	background: #2563eb;
+	color: #fff;
+}
+.ui-dialog-list-detail {
+	color: var(--ui-color-text-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.ui-dialog-list-item[aria-selected="true"] .ui-dialog-list-detail {
+	color: rgba(255, 255, 255, 0.85);
+}
+.ui-dialog-list-empty {
+	padding: 12px;
+	text-align: center;
+}
 
 html[data-theme="dark"] dialog.ui-dialog { filter: invert(0.93) hue-rotate(180deg); }
 html[data-theme="dark"] dialog.ui-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }

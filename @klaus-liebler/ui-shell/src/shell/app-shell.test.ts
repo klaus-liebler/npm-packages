@@ -102,6 +102,19 @@ describe("app-shell", () => {
 		expect(shell.querySelector(".sb-info")?.textContent).toBe("Build abc123");
 	});
 
+	it("shows a standing warning in the status bar, only when given", async () => {
+		let { shell } = await setup();
+		shell.Start({ productName: "Test", logoSvg: "<svg></svg>", statusWarning: { text: "Offen", title: "ohne Anmeldung" } });
+		await shell.updateComplete;
+		const w = shell.querySelector(".sb-shell-warning") as HTMLElement;
+		expect(w.textContent).toBe("⚠ Offen");
+		expect(w.title).toBe("ohne Anmeldung");
+		({ shell } = await setup());
+		shell.Start({ productName: "Test", logoSvg: "<svg></svg>" });
+		await shell.updateComplete;
+		expect(shell.querySelector(".sb-shell-warning")).toBeNull();
+	});
+
 	it("without a login it offers a login button instead of logout", async () => {
 		const { shell } = await setup();
 		let login = 0;
