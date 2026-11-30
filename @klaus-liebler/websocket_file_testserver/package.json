@@ -5,7 +5,7 @@
   "author": "Klaus Liebler",
   "license": "ISC",
   "dependencies": {
-    "@generated/wsprotocol_ts": "file:../../../sensact/firmware/sensact_firmware/generated/wsprotocol_ts",
+    "@generated/wsprotocol_ts": "file:../../../sensact/sensact_firmware/generated/wsprotocol_ts",
     "@klaus-liebler/commons": "file:../commons",
     "@types/node": "^22.13.1",
     "@types/ws": "^8.5.14",
