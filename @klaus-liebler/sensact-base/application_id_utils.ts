@@ -25,6 +25,7 @@ const TECHNOLOGY_NAMES: Record<string, string> = {
 const LEVEL_NAMES: Record<string, string> = { L0: "KG", L1: "EG", L2: "OG", L3: "DG", LX: "außen", LS: "Treppenhaus" };
 const ROOM_NAMES: Record<string, string> = {
     BACK: "Garten/Terrasse", BATH: "Bad", BEDR: "Schlafzimmer", CARP: "Carport", CORR: "Flur", FRON: "Eingang",
+    JONA: "Jonas", KLAR: "Klara", SIMO: "Simon",
     GARA: "Garage", KTCH: "Küche", LEFT: "Seite links", LVNG: "Wohnen", PRTY: "Partyraum", RGHT: "Seite rechts",
     ROOF: "Dach", STRS: "Treppe", TECH: "Technik", UTIL: "Hauswirtschaft", WELL: "Wellness", WORK: "Arbeiten",
 };
