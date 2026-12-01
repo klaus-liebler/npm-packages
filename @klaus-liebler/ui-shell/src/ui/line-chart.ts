@@ -18,6 +18,61 @@ export interface LineChartOptions {
 	formatTime?: (t: number) => string;
 	/** The last value as a dot and a number at the top right (default true: a live series). */
 	showLast?: boolean;
+	/** A fixed y scale (give both): the axis does not follow the values, values outside are drawn on its
+	 *  edge. Without it the axis spans the points (+10 %). Give it whenever the quantity has a known range. */
+	min?: number;
+	max?: number;
+	/** A logarithmic y axis (needs min > 0): one grid line per decade; a value at or below min (also 0)
+	 *  lies on the bottom line. For quantities over several decades (packets/s, current from idle to motor). */
+	log?: boolean;
+	/** A fixed time axis: the last `windowMs` up to `end` (default: now); older points are cut off. Without it
+	 *  the axis spans the points. */
+	windowMs?: number;
+	end?: number;
+}
+
+/** The y axis of a chart: its range, its grid lines and where a value lies (0 bottom .. 1 top, clamped). */
+export interface ChartScale {
+	min: number;
+	max: number;
+	ticks: number[];
+	fraction(v: number): number;
+}
+
+/** The y scale for `values` and the options (fixed, logarithmic or spanning the values). */
+export function chartScale(values: readonly number[], opts: Pick<LineChartOptions, "min" | "max" | "log">): ChartScale {
+	const clamp = (f: number) => Math.min(1, Math.max(0, f));
+	if (opts.log && opts.min !== undefined && opts.max !== undefined && opts.min > 0 && opts.max > opts.min) {
+		const lo = Math.log10(opts.min), hi = Math.log10(opts.max);
+		const ticks: number[] = [];
+		for (let k = Math.ceil(lo - 1e-9); k <= Math.floor(hi + 1e-9); k++) ticks.push(10 ** k);
+		return {
+			min: opts.min, max: opts.max, ticks,
+			fraction: (v) => (v <= opts.min! ? 0 : clamp((Math.log10(v) - lo) / (hi - lo))),
+		};
+	}
+	let min: number, max: number;
+	if (opts.min !== undefined && opts.max !== undefined && opts.max > opts.min) {
+		min = opts.min;
+		max = opts.max;
+	} else {
+		min = Math.min(...values);
+		max = Math.max(...values);
+		if (min === max) {
+			min -= 1;
+			max += 1;
+		} else {
+			const pad = (max - min) * 0.1;
+			min -= pad;
+			max += pad;
+		}
+	}
+	return { min, max, ticks: [min, (min + max) / 2, max], fraction: (v) => clamp((v - min) / (max - min)) };
+}
+
+/** A grid label of a logarithmic axis: 0,01 / 0,1 / 1 / 10 / 1.000. */
+function decadeLabel(v: number): string {
+	return v.toLocaleString("de-DE", { maximumFractionDigits: 6 });
 }
 
 const MUTED_INK = COLORS.muted;
@@ -53,6 +108,11 @@ export function drawLineChart(canvas: HTMLCanvasElement, points: readonly LineCh
 	const plotWidth = Math.max(1, cssWidth - paddingLeft - paddingRight);
 	const plotHeight = Math.max(1, cssHeight - paddingTop - paddingBottom);
 
+	if (opts.windowMs !== undefined) {
+		const t0 = (opts.end ?? Date.now()) - opts.windowMs;
+		const firstInside = points.findIndex((p) => p.t >= t0);
+		points = firstInside < 0 ? [] : points.slice(Math.max(0, firstInside - 1));  // one before: the line reaches the edge
+	}
 	if (points.length < 2) {
 		ctx.fillStyle = MUTED_INK;
 		ctx.font = `12px ${FONT}`;
@@ -63,26 +123,13 @@ export function drawLineChart(canvas: HTMLCanvasElement, points: readonly LineCh
 		return;
 	}
 
-	let min = points[0].v;
-	let max = points[0].v;
-	for (const p of points) {
-		if (p.v < min) min = p.v;
-		if (p.v > max) max = p.v;
-	}
-	if (min === max) {
-		min -= 1;
-		max += 1;
-	} else {
-		const pad = (max - min) * 0.1;
-		min -= pad;
-		max += pad;
-	}
+	const scale = chartScale(points.map((p) => p.v), opts);
 
-	const t0 = points[0].t;
-	const t1 = points[points.length - 1].t;
+	const t1 = opts.windowMs !== undefined ? (opts.end ?? Date.now()) : points[points.length - 1].t;
+	const t0 = opts.windowMs !== undefined ? t1 - opts.windowMs : points[0].t;
 	const tSpan = Math.max(1, t1 - t0);
-	const xFor = (t: number) => paddingLeft + ((t - t0) / tSpan) * plotWidth;
-	const yFor = (v: number) => paddingTop + (1 - (v - min) / (max - min)) * plotHeight;
+	const xFor = (t: number) => paddingLeft + (Math.max(0, t - t0) / tSpan) * plotWidth;
+	const yFor = (v: number) => paddingTop + (1 - scale.fraction(v)) * plotHeight;
 
 	ctx.strokeStyle = GRID_LINE;
 	ctx.lineWidth = 1;
@@ -90,13 +137,13 @@ export function drawLineChart(canvas: HTMLCanvasElement, points: readonly LineCh
 	ctx.font = `11px ${FONT}`;
 	ctx.textAlign = "right";
 	ctx.textBaseline = "middle";
-	for (const v of [min, (min + max) / 2, max]) {
+	for (const v of scale.ticks) {
 		const y = yFor(v);
 		ctx.beginPath();
 		ctx.moveTo(paddingLeft, y);
 		ctx.lineTo(paddingLeft + plotWidth, y);
 		ctx.stroke();
-		ctx.fillText(v.toFixed(decimals), paddingLeft - 6, y);
+		ctx.fillText(opts.log ? decadeLabel(v) : v.toFixed(decimals), paddingLeft - 6, y);
 	}
 
 	// x axis: baseline + three time labels (start/middle/end of the visible window), like the three y axis

@@ -3,6 +3,7 @@
 // with their workspace (Druckregelstrecke: trend with set point and characteristic; HMI: line recorder).
 import { html, svg, type TemplateResult } from "lit";
 import { COLORS } from "./colors.ts";
+import { chartScale } from "./line-chart.ts";
 import "./charts.css";
 
 export interface SparklineOptions {
@@ -11,6 +12,8 @@ export interface SparklineOptions {
 	 *  makes 5 % and 80 % look the same - give it whenever the quantity has a natural range. */
 	min?: number;
 	max?: number;
+	/** A logarithmic scale between min and max (needs min > 0; a value at or below min lies on the bottom). */
+	log?: boolean;
 	/** The number of samples the full width stands for (fewer: the curve grows from the right). */
 	capacity?: number;
 	/** Fill the area below the curve. */
@@ -24,10 +27,9 @@ export function sparkline(values: readonly number[], opts: SparklineOptions = {}
 	if (values.length < 2) return html`<div class="ui-spark ui-spark-empty"></div>`;
 	const color = opts.color ?? COLORS.accent;
 	const cap = Math.max(opts.capacity ?? values.length, values.length);
-	const lo = opts.min ?? Math.min(...values), hi = opts.max ?? Math.max(...values);
-	const span = hi - lo || 1;
+	const scale = chartScale(values, { min: opts.min ?? Math.min(...values), max: opts.max ?? Math.max(...values), log: opts.log });
 	const x = (i: number) => ((cap - values.length + i) / (cap - 1)) * 100;
-	const y = (v: number) => 29 - (Math.min(hi, Math.max(lo, v)) - lo) / span * 28;
+	const y = (v: number) => 29 - scale.fraction(v) * 28;
 	const pts = values.map((v, i) => `${x(i).toFixed(2)},${y(v).toFixed(2)}`).join(" ");
 	const id = `ui-spark-${gradientId++}`;
 	return html`<svg class="ui-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
