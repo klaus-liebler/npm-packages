@@ -20,7 +20,7 @@ const TECHNOLOGY_NAMES: Record<string, string> = {
     SOUND: "Klingel und Ton", PUMP: "Pumpen", STDBY: "Netzteile", PUSHB: "Taster", ROTAR: "Drehgeber", LIBAR: "Bewegungsmelder",
     REMOT: "Fernbedienungen", FINGR: "Fingerabdruck", SNSCT: "Stationen", DEVCE: "Geräte", VALVE: "Ventile",
     STEMP: "Temperatur", SBRGH: "Helligkeit", SRAIN: "Regen", SWIND: "Wind", SPRES: "Luftdruck", SMOKE: "Rauchmelder",
-    SDOOR: "Türkontakte", SCLIM: "Raumklima",
+    SDOOR: "Türkontakte", SCLIM: "Raumklima", PVINV: "Photovoltaik",
 };
 const LEVEL_NAMES: Record<string, string> = { L0: "KG", L1: "EG", L2: "OG", L3: "DG", LX: "außen", LS: "Treppenhaus" };
 const ROOM_NAMES: Record<string, string> = {
