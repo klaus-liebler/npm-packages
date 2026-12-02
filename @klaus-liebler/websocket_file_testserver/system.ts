@@ -31,6 +31,11 @@ export class SystemHandler extends NamespaceAndHandler {
                     chipRevision: 3,
                     chipCores: 2,
                     chipTemperature: 23.4,
+                    flashSize: 8 * 1024 * 1024,
+                    internalRamSize: 380 * 1024,
+                    freeInternalRam: 120 * 1024,
+                    psramSize: 2 * 1024 * 1024,
+                    freePsram: 1500 * 1024,
                     partitions: [partition("Label0", 0, 0x10, 3072), partition("Label1", 1, 0x01, 16384)], });
                 break;
             }

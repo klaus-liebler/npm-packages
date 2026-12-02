@@ -51,6 +51,9 @@ export class SystemController extends ScreenController {
         this.insertParameter("Uhrzeit", localeDate + " [" + secondsEpoch.toString() + " s seit 1970]");
         this.insertParameter("Laufzeit [s]", sd.secondsUptime.toString());
         this.insertParameter("Freier Heap [Byte]", sd.freeHeap);
+        this.insertParameter("Flash", this.bytes2string(sd.flashSize));
+        this.insertParameter("Interner RAM (frei / gesamt)", `${this.bytes2string(sd.freeInternalRam)} / ${this.bytes2string(sd.internalRamSize)}`);
+        this.insertParameter("PSRAM (frei / gesamt)", sd.psramSize == 0 ? "keins" : `${this.bytes2string(sd.freePsram)} / ${this.bytes2string(sd.psramSize)}`);
         this.insertParameter("MAC-Adresse WLAN (Station)", this.mac6_2_string(sd.macAddressWifiSta));
         this.insertParameter("MAC-Adresse WLAN (Access Point)", this.mac6_2_string(sd.macAddressWifiSoftap));
         this.insertParameter("MAC-Adresse Bluetooth", this.mac6_2_string(sd.macAddressBt));
@@ -90,6 +93,11 @@ export class SystemController extends ScreenController {
         var row = this.tblParameters.value!.insertRow();
         row.insertCell().textContent = name;
         row.insertCell().textContent = value.toString();
+    }
+
+    private bytes2string(b: number): string {
+        if (b >= 1024 * 1024) return (b / (1024 * 1024)).toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " MiB";
+        return (b / 1024).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " KiB";
     }
 
     private mac6_2_string(mac: systeminfo.Mac6 | null): string {
