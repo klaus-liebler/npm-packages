@@ -1,0 +1,21 @@
+{
+  "name": "@klaus-liebler/control-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Control engineering simulation core: transfer functions, step and frequency responses, closed loops with PID and two-point controllers, plant identification and tuning rules. No DOM, no dependencies.",
+  "license": "ISC",
+  "author": "Klaus Liebler",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.7"
+  }
+}
