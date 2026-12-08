@@ -61,8 +61,9 @@ export interface ShellConfig {
 	connection?: ShellConnection;
 	notifications?: ShellNotifications;
 	/** The user in the title bar: logged in, with a logout button if logout is given; or, with login
-	 *  instead, working without a login (e.g. an open interface) with a login button. */
-	user?: { name: string; logout?: () => void; login?: () => void };
+	 *  instead, working without a login (e.g. an open interface) with a login button. With
+	 *  changePassword, a key button opens the caller's "change password" dialog. */
+	user?: { name: string; logout?: () => void; login?: () => void; changePassword?: () => void };
 	/** Static text at the right end of the status bar, e.g. build information. */
 	statusInfo?: string;
 	/** A standing warning in the status bar for every app, e.g. relaxed security settings of the device. */
@@ -375,6 +376,7 @@ export class AppShell extends LitElement {
 					${this.hmi ? nothing : html`<button class="tb-btn" title=${this.dark ? "Helle Darstellung" : "Dunkle Darstellung"} @click=${() => this.setDark(!this.dark)}>${icon("theme", 20)}</button>`}
 					<button class="tb-btn ${this.fullscreen ? "tb-on" : ""}" title="Vollbild" @click=${() => this.toggleFullscreen()}>${icon("fullscreen", 20)}</button>
 					${user ? html`<span class="tb-user" title=${user.login ? user.name : `Angemeldet als ${user.name}`}>${icon("user", 18)}<span>${user.name}</span></span>
+						${user.changePassword ? html`<button class="tb-btn tb-password" title="Kennwort ändern" @click=${() => user.changePassword!()}>${icon("key", 20)}</button>` : nothing}
 						${user.logout ? html`<button class="tb-btn tb-logout" title="Abmelden" @click=${() => user.logout!()}>${icon("logout", 20)}</button>` : nothing}
 						${user.login ? html`<button class="tb-btn tb-login" title="Anmelden" @click=${() => user.login!()}>${icon("key", 20)}</button>` : nothing}` : nothing}
 				</div>

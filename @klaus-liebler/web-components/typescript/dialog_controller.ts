@@ -93,6 +93,71 @@ export class PasswordDialog extends SimpleDialogWithInputController {
     protected mainTemplate() { return html`<p> ${this.messageText}</p><p><input ${ref(this.inputElement)} @keyup=${(e: KeyboardEvent) => this.inpTextKeyup(e)} type="password"></input></p>` }
 }
 
+/** Dialog "Kennwort ändern": aktuelles Kennwort, neues Kennwort und Wiederholung. Prüft Länge (8..63) und
+ *  Übereinstimmung selbst; submit schickt die Änderung und liefert null bei Erfolg, sonst die Meldung, die
+ *  der Dialog anzeigt (er bleibt dann offen). Nach Erfolg schließt er und ruft done auf. */
+export class ChangePasswordDialog extends DialogController {
+    private current: Ref<HTMLInputElement> = createRef();
+    private next: Ref<HTMLInputElement> = createRef();
+    private repeat: Ref<HTMLInputElement> = createRef();
+    private error: Ref<HTMLParagraphElement> = createRef();
+    private busy = false;
+
+    constructor(private username: string, private loginDisabled: boolean,
+        private submit: (current: string, next: string) => Promise<string | null>, private done?: () => void) {
+        super()
+    }
+
+    private showError(text: string) {
+        this.error.value!.textContent = text;
+        this.error.value!.hidden = text === "";
+    }
+
+    private async okHandler() {
+        if (this.busy) return;
+        const current = this.current.value!.value, next = this.next.value!.value, repeat = this.repeat.value!.value;
+        if (next.length < 8) return this.showError("Das neue Kennwort braucht mindestens 8 Zeichen.");
+        if (next.length > 63) return this.showError("Das neue Kennwort darf höchstens 63 Zeichen haben.");
+        if (next !== repeat) return this.showError("Die beiden neuen Kennwörter stimmen nicht überein.");
+        this.busy = true;
+        this.showError("");
+        try {
+            const err = await this.submit(current, next);
+            if (err) return this.showError(err);
+        } finally {
+            this.busy = false;
+        }
+        this.dialog.value!.close("Ok");
+        this.done?.();
+    }
+
+    private keyup(e: KeyboardEvent) {
+        if (e.key == "Enter") void this.okHandler();
+    }
+
+    public Template() {
+        return html`
+    <dialog class="simple change-password" @click=${(e: MouseEvent) => { if (e.target === this.dialog.value) this.dialog.value!.close("Cancel") }} ${ref(this.dialog)}>
+        <header>
+            <span>Kennwort ändern</span>
+            <button @click=${() => this.dialog.value!.close("cancelled")} type="button">&times;</button>
+        </header>
+        <main>
+            <section><span class=${severity2class(Severity.INFO)}>${severity2symbol(Severity.INFO)}</span></section>
+            <section>
+                ${this.loginDisabled ? html`<p>Die Anmeldung ist zurzeit abgeschaltet. Das Kennwort wird trotzdem gespeichert und gilt, sobald sie wieder eingeschaltet ist.</p>` : ""}
+                <p>Benutzer: <b>${this.username}</b></p>
+                <input type="text" name="username" autocomplete="username" .value=${this.username} hidden>
+                <p><label>Aktuelles Kennwort<br><input ${ref(this.current)} @keyup=${(e: KeyboardEvent) => this.keyup(e)} type="password" autocomplete="current-password"></label></p>
+                <p><label>Neues Kennwort (mindestens 8 Zeichen)<br><input ${ref(this.next)} @keyup=${(e: KeyboardEvent) => this.keyup(e)} type="password" autocomplete="new-password" minlength="8" maxlength="63"></label></p>
+                <p><label>Neues Kennwort wiederholen<br><input ${ref(this.repeat)} @keyup=${(e: KeyboardEvent) => this.keyup(e)} type="password" autocomplete="new-password" minlength="8" maxlength="63"></label></p>
+                <p ${ref(this.error)} class="error" style="color:#c62828;font-weight:bold" hidden></p>
+            </section>
+        </main>
+        <footer><input @click=${() => void this.okHandler()} type="button" value="Ändern"></input><input @click=${() => this.dialog.value!.close("Cancel")} type="button" value="Abbrechen"></input></footer>
+    </dialog>`}
+}
+
 // Absichtlich NICHT schliessbar (kein OK-Button, kein Header-"x", Escape/Backdrop-Klick werden
 // ignoriert) -- fuer Meldungen, nach denen eine Interaktion mit der aktuellen Seite ohnehin
 // sinnlos ist (z.B. WLAN-Verbindungswechsel: die aktuelle Websocket-Verbindung wird gleich

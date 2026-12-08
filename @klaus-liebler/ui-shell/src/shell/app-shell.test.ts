@@ -115,6 +115,21 @@ describe("app-shell", () => {
 		expect(shell.querySelector(".sb-shell-warning")).toBeNull();
 	});
 
+	it("offers a change-password button only when given", async () => {
+		let { shell } = await setup();
+		let opened = 0;
+		shell.Start({ productName: "Test", logoSvg: "<svg></svg>", user: { name: "admin", changePassword: () => opened++ } });
+		await shell.updateComplete;
+		const b = shell.querySelector(".tb-password") as HTMLButtonElement;
+		expect(b.title).toBe("Kennwort ändern");
+		b.click();
+		expect(opened).toBe(1);
+		({ shell } = await setup());
+		shell.Start({ productName: "Test", logoSvg: "<svg></svg>", user: { name: "admin", logout: () => {} } });
+		await shell.updateComplete;
+		expect(shell.querySelector(".tb-password")).toBeNull();
+	});
+
 	it("without a login it offers a login button instead of logout", async () => {
 		const { shell } = await setup();
 		let login = 0;

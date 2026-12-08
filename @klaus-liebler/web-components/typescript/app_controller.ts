@@ -15,7 +15,7 @@ import { currentPath } from "@klaus-liebler/ui-shell/shell/router.ts"
 import { TemplateResult, html, render } from "lit-html";
 import { Ref, createRef, ref } from "lit-html/directives/ref.js";
 import { IChatbot, ScreenWorkspaceOptions } from "./utils/interfaces";
-import { DialogController, OkDialog } from "./dialog_controller";
+import { ChangePasswordDialog, DialogController, OkDialog } from "./dialog_controller";
 import { ScreenController } from "./screen_controller/screen_controller";
 import { Html} from "./utils/common";
 import { MyFavouriteDateTimeFormat, Severity, severity2class, severity2symbol} from "@klaus-liebler/commons";
@@ -390,6 +390,36 @@ export class AppController implements IAppManagement, IScreenControllerHost {
     return storedUsername || 'nicht angemeldet';
   }
 
+  /** Webmanager setzt bei abgeschaltetem Login das Cookie username=anonymous. */
+  private get loginDisabled(): boolean {
+    return this.currentUsername === "anonymous";
+  }
+
+  private changePassword() {
+    const loginDisabled = this.loginDisabled;
+    this.ShowDialog(new ChangePasswordDialog(loginDisabled ? "admin" : this.currentUsername, loginDisabled,
+      (current, next) => this.postPasswordChange(current, next),
+      () => this.ShowDialog(new OkDialog(Severity.SUCCESS, loginDisabled
+        ? "Das Kennwort ist gespeichert. Es gilt, sobald die Anmeldung wieder eingeschaltet ist."
+        : "Das Kennwort ist geändert. Andere Browser und Geräte sind abgemeldet."))));
+  }
+
+  // POST /account/password (webmanager_base.hh): null bei Erfolg, sonst die Meldung fuer den Dialog.
+  private async postPasswordChange(current: string, next: string): Promise<string | null> {
+    try {
+      const r = await fetch('/account/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ current, new: next }).toString(),
+      });
+      if (r.ok) return null;
+      const text = (await r.text()).replace(/<[^>]*>/g, "").trim();
+      return text || `Die Station hat die Änderung abgelehnt (HTTP ${r.status}).`;
+    } catch (error) {
+      return `Die Station ist nicht erreichbar: ${error}`;
+    }
+  }
+
   private async logout() {
     // Das Session-Cookie ist bewusst HttpOnly (Schutz vor Diebstahl per XSS) -- 'document.cookie'
     // kann es deshalb NICHT loeschen, das war bisher der eigentliche Bug (Session blieb serverseitig
@@ -459,7 +489,14 @@ export class AppController implements IAppManagement, IScreenControllerHost {
         onChange: (cb) => { this.connectionListeners.push(cb); },
         title: "WebSocket-Verbindung zum Geraet",
       },
-      user: { name: this.currentUsername, logout: () => void this.logout() },
+      // Login auf der Station abgeschaltet (Webmanager setzt dann username=anonymous): kein Abmelden, aber ein
+      // dauerhafter Hinweis; das Kennwort laesst sich trotzdem fuer spaeter setzen.
+      user: this.loginDisabled
+        ? { name: "ohne Anmeldung", changePassword: () => this.changePassword() }
+        : { name: this.currentUsername, logout: () => void this.logout(), changePassword: () => this.changePassword() },
+      statusWarning: this.loginDisabled
+        ? { text: "Anmeldung abgeschaltet", title: "Jeder im Netz hat vollen Zugriff auf diese Station, auch auf Firmware-Update und Dateien." }
+        : undefined,
       statusInfo: `${cfg.APP_NAME} ${cfg.APP_VERSION} · Git ${cfg.GIT_SHORT_HASH} · ${created}${extra ? " · " + extra : ""}`,
       onLogoClick: this.easterEggFn ? () => this.easteregg() : undefined,
     });

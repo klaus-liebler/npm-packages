@@ -103,6 +103,8 @@ export function GetWebSocketServer():weso.WebSocketServer{
 }
 
 const sender = new Sender();
+/** Kennwort fuer POST /account/password im Testserver (nur im Speicher, beginnt mit "password"). */
+let testserverPassword = "password";
 export function StartServers(sslCertificatesRoot:string, handlers_:Array<NamespaceAndHandler>){
     handlers = handlers_;
     let hostCert = fs.readFileSync(path.join(sslCertificatesRoot, "testserver.pem.crt")).toString();
@@ -128,6 +130,24 @@ export function StartServers(sslCertificatesRoot:string, handlers_:Array<Namespa
             req.resume();
             res.writeHead(200, { 'Set-Cookie': 'session=testserver; Path=/; Secure; HttpOnly', 'Content-Type': 'text/plain' });
             res.end("OK");
+        }
+        else if (req.method == "POST" && req.url == "/account/password") {
+            // Wie das Board (webmanager_base.hh, handle_account_password_post): current, new (form-urlencoded)
+            const chunks: Buffer[] = [];
+            req.on("data", (chunk: Buffer) => chunks.push(chunk));
+            req.on("end", () => {
+                const form = new URLSearchParams(Buffer.concat(chunks).toString());
+                const current = form.get("current") ?? "";
+                const next = form.get("new");
+                const fail = (code: number, text: string) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(text); };
+                if (next === null) return fail(400, "Das neue Kennwort fehlt.");
+                if (next.length < 8) return fail(400, "Das neue Kennwort braucht mindestens 8 Zeichen.");
+                if (next.length > 63) return fail(400, "Das neue Kennwort darf höchstens 63 Zeichen haben.");
+                if (current !== testserverPassword) return fail(403, "Das aktuelle Kennwort ist falsch.");
+                testserverPassword = next;
+                res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+                res.end("OK");
+            });
         }
         else if (req.method == "POST" && req.url!.startsWith("/files")) {
             const req_body_chunks: any[] = [];
