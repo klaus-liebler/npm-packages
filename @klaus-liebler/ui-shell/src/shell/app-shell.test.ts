@@ -56,6 +56,19 @@ describe("app-shell", () => {
 		expect(shell.querySelectorAll(".rb-small")).toHaveLength(1);
 	});
 
+	it("puts the groups of a workspace tab with id shell-view first into the Ansicht tab", async () => {
+		const { shell, a } = await setup();
+		setAppRibbon(a, [{ id: "t", label: "Tab A", groups: [] }, { id: "shell-view", label: "egal", groups: [{ label: "Seiten", commands: [
+			{ id: "start", label: "Startseite", icon: "dashboard", run: () => a.ran.push("start") }] }] }]);
+		await tick();
+		expect([...shell.querySelectorAll(".rb-tab")].map((t) => t.textContent)).toEqual(["Tab A", "Ansicht"]);
+		([...shell.querySelectorAll(".rb-tab")].find((t) => t.textContent === "Ansicht") as HTMLButtonElement).click();
+		await tick();
+		expect([...shell.querySelectorAll(".rb-group-caption")].map((g) => g.textContent?.replace("▾", "").trim())).toEqual(["Seiten", "Navigation", "Darstellung", "Fenster"]);
+		([...shell.querySelectorAll(".rb-cmd")].find((c) => c.textContent?.includes("Startseite")) as HTMLButtonElement).click();
+		expect(a.ran).toEqual(["start"]);
+	});
+
 	it("runs commands, not disabled ones, also from the group menu", async () => {
 		const { shell, a } = await setup();
 		(shell.querySelector(".rb-large") as HTMLButtonElement).click();

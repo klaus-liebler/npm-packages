@@ -246,8 +246,13 @@ export class AppShell extends LitElement {
 		};
 	}
 
+	/**
+	 * The workspace's tabs, then "Ansicht". A workspace tab with the id "shell-view" is not shown on its own:
+	 * its groups come first in the shell's "Ansicht" tab (e.g. a start page or a file list toggle).
+	 */
 	private tabs(): RibbonTab[] {
-		return [...appRibbonOf(this.activeElement), this.viewTab()];
+		const app = appRibbonOf(this.activeElement), own = app.find((t) => t.id === "shell-view"), view = this.viewTab();
+		return [...app.filter((t) => t !== own), own ? { ...view, groups: [...own.groups, ...view.groups] } : view];
 	}
 
 	private selectTab(id: string): void {
