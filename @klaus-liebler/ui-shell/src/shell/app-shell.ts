@@ -252,7 +252,9 @@ export class AppShell extends LitElement {
 	 */
 	private tabs(): RibbonTab[] {
 		const app = appRibbonOf(this.activeElement), own = app.find((t) => t.id === "shell-view"), view = this.viewTab();
-		return [...app.filter((t) => t !== own), own ? { ...view, groups: [...own.groups, ...view.groups] } : view];
+		const all = [...app.filter((t) => t !== own), own ? { ...view, groups: [...own.groups, ...view.groups] } : view];
+		// context tabs last, in their own order
+		return [...all.filter((t) => !t.contextual), ...all.filter((t) => t.contextual)];
 	}
 
 	private selectTab(id: string): void {
@@ -309,11 +311,13 @@ export class AppShell extends LitElement {
 				</button>
 				<div class="rb-main">
 					<div class="rb-tabs" role="tablist">
-						${tabs.map((t) => html`<button role="tab" class="rb-tab ${t === tab ? "rb-tab-active" : ""}" aria-selected=${t === tab}
+						${tabs.map((t) => html`<button role="tab" class="rb-tab ${t === tab ? "rb-tab-active" : ""} ${t.contextual ? "rb-tab-ctx" : ""}" aria-selected=${t === tab}
+							style=${t.contextual ? `--rb-ctx: ${t.contextual.color}` : nothing}
 							@click=${() => this.selectTab(t.id)} @dblclick=${() => this.setCollapsed(!this.collapsed)}>${t.label}</button>`)}
 					</div>
 					${this.collapsed ? nothing : html`
-						<div class="rb-groups" role="toolbar" aria-label=${tab.label}>
+						<div class="rb-groups ${tab.contextual ? "rb-groups-ctx" : ""}" role="toolbar" aria-label=${tab.label}
+							style=${tab.contextual ? `--rb-ctx: ${tab.contextual.color}` : nothing}>
 							${tab.groups.map((g) => html`
 								<div class="rb-group">
 									<div class="rb-group-body">${this.renderGroupBody(g)}</div>

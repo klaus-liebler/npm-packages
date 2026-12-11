@@ -9,7 +9,7 @@ Anwendungsfenster und Design-System der Weboberflächen von factory_in_a_box, se
   Arbeitsbereich, dann `Start(config)`.
 - `shell/workspace-app.ts` – `onShow()`/`onHide()` statt connected/disconnected (Elemente bleiben im DOM).
 - `shell/status-bar.ts` – `setAppStatus(element, { text, kind, extra })`.
-- `shell/ribbon.ts` – `setAppRibbon(element, tabs)`, `openWorkspace(path)`.
+- `shell/ribbon.ts` – `setAppRibbon(element, tabs)`, `openWorkspace(path)`. A tab with `contextual: { color }` is a context tab (like Word's "Table Design"): shown after all others, label and underline in that colour.
 - `shell/dialogs.ts`, `shell/icons.ts` (`icon(name, size)`), `shell/router.ts` (History-API, optional Hash).
 - `ui/base.css`, `ui/components.css`, `ui/tokens.css` – Grundstil; Dunkelmodus als seitenweite Invertierung
   (`html[data-theme="dark"]`), Ausnahmen invertieren sich zurück.

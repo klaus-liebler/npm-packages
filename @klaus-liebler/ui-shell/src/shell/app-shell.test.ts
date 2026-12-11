@@ -69,6 +69,19 @@ describe("app-shell", () => {
 		expect(a.ran).toEqual(["start"]);
 	});
 
+	it("puts context tabs after all others, with their colour on tab and groups", async () => {
+		const { shell, a } = await setup();
+		setAppRibbon(a, [{ id: "ctx", label: "Trace", groups: [{ label: "Darstellung", commands: [] }], contextual: { color: "#c05600" } }, { id: "t", label: "Tab A", groups: [] }]);
+		await tick();
+		const tabs = [...shell.querySelectorAll<HTMLButtonElement>(".rb-tab")];
+		expect(tabs.map((t) => t.textContent)).toEqual(["Tab A", "Ansicht", "Trace"]);
+		expect(tabs.map((t) => t.classList.contains("rb-tab-ctx"))).toEqual([false, false, true]);
+		expect(tabs[2].style.getPropertyValue("--rb-ctx")).toBe("#c05600");
+		tabs[2].click();
+		await tick();
+		expect(shell.querySelector(".rb-groups")?.classList.contains("rb-groups-ctx")).toBe(true);
+	});
+
 	it("runs commands, not disabled ones, also from the group menu", async () => {
 		const { shell, a } = await setup();
 		(shell.querySelector(".rb-large") as HTMLButtonElement).click();

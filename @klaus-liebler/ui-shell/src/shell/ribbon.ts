@@ -34,6 +34,9 @@ export interface RibbonTab {
 	id: string;
 	label: string;
 	groups: RibbonGroup[];
+	/** Context tab (like Word's "Table Design"): placed after all other tabs, label and underline in this colour
+	 *  (any CSS colour); the groups strip gets a line in the same colour while it is open. */
+	contextual?: { color: string };
 }
 
 const ribbons = new WeakMap<HTMLElement, RibbonTab[]>();
