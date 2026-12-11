@@ -19,7 +19,6 @@ import { appStatusOf, onAppStatusChange } from "./status-bar.ts";
 import { appRibbonOf, onAppRibbonChange, openWorkspace, type RibbonCommand, type RibbonGroup, type RibbonTab } from "./ribbon.ts";
 import { icon, type IconName } from "./icons.ts";
 import "./shell.css";
-import "../ui/look-hmi.css";
 
 /** A workspace: an app with its place in the switcher. */
 export interface WorkspaceDef {
@@ -71,7 +70,8 @@ export interface ShellConfig {
 	/** Called on a click on the logo. */
 	onLogoClick?: () => void;
 	/** The look of the whole web UI: "classic" (default, light with the inverting dark theme) or "hmi"
-	 *  (dark navy control-room look with glowing accents, ui/look-hmi.css; always dark, no theme toggle). */
+	 *  (dark navy control-room look with glowing accents; always dark, no theme toggle). An app that uses it
+	 *  imports ui/look-hmi.css itself, so the others do not carry its styles. */
 	look?: "classic" | "hmi";
 }
 

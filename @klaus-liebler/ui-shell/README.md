@@ -16,6 +16,7 @@ Anwendungsfenster und Design-System der Weboberflächen von factory_in_a_box, se
 - `ui/look-hmi.css` – optionales dunkles Leitwarten-Erscheinungsbild (Navy, leuchtende Cyan/Grün/Bernstein/Rot-
   Akzente, Glas-Karten, Pillen): `Start({ ..., look: "hmi" })` setzt `html[data-look="hmi"]` und blendet den
   Hell/Dunkel-Umschalter aus. Alles ist auf dieses Attribut beschränkt, ohne die Option bleibt der klassische Look.
+  Die App importiert die Datei selbst (die Shell tut es nicht), damit Apps im klassischen Look sie nicht mitschleppen.
   Die Inhalte der Arbeitsbereiche ziehen in `@klaus-liebler/web-components/style/look-hmi.css` nach.
 
 Keine Paket-Übersetzung: die Quellen werden direkt importiert (`"exports": {"./*": "./src/*"}`). Für
