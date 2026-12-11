@@ -79,7 +79,7 @@ describe("app-shell", () => {
 		expect(tabs[2].style.getPropertyValue("--rb-ctx")).toBe("#c05600");
 		tabs[2].click();
 		await tick();
-		expect(shell.querySelector(".rb-groups")?.classList.contains("rb-groups-ctx")).toBe(true);
+		expect([...shell.querySelectorAll(".rb-group-caption")].map((g) => g.textContent?.replace("▾", "").trim())).toEqual(["Darstellung"]);
 	});
 
 	it("runs commands, not disabled ones, also from the group menu", async () => {

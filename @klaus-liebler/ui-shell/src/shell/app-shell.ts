@@ -316,8 +316,7 @@ export class AppShell extends LitElement {
 							@click=${() => this.selectTab(t.id)} @dblclick=${() => this.setCollapsed(!this.collapsed)}>${t.label}</button>`)}
 					</div>
 					${this.collapsed ? nothing : html`
-						<div class="rb-groups ${tab.contextual ? "rb-groups-ctx" : ""}" role="toolbar" aria-label=${tab.label}
-							style=${tab.contextual ? `--rb-ctx: ${tab.contextual.color}` : nothing}>
+						<div class="rb-groups" role="toolbar" aria-label=${tab.label}>
 							${tab.groups.map((g) => html`
 								<div class="rb-group">
 									<div class="rb-group-body">${this.renderGroupBody(g)}</div>

@@ -146,10 +146,9 @@ app-shell button { font-family: inherit; }
 .rb-tab:hover { color: var(--ui-color-text-primary); background: #f3f5f8; }
 .rb-tab-active { color: var(--ui-color-text-primary); border-bottom-color: #1f2937; }
 /* Context tab (RibbonTab.contextual): coloured label and underline, after a gap */
-.rb-tab-ctx { color: var(--rb-ctx); margin-left: 12px; }
+.rb-tab-ctx { color: var(--rb-ctx); margin-left: 12px; box-shadow: inset 0 3px 0 var(--rb-ctx); background: color-mix(in srgb, var(--rb-ctx) 7%, transparent); }
 .rb-tab-ctx + .rb-tab-ctx { margin-left: 0; }
 .rb-tab-ctx:hover, .rb-tab-ctx.rb-tab-active { color: var(--rb-ctx); border-bottom-color: var(--rb-ctx); }
-.rb-groups-ctx { box-shadow: inset 0 2px 0 var(--rb-ctx); }
 .rb-groups { display: flex; height: var(--rb-groups-h); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .rb-group {
 	flex: 0 0 auto;
