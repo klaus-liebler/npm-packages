@@ -1,8 +1,8 @@
 // Startseite: je Arbeitsbereich eine Kachel (Symbol, Titel, Beschreibung), nach Gruppen geordnet wie im
 // Umschalter der Shell. Ersetzt den leeren DefaultScreenController als "Home".
 import { html, TemplateResult } from "lit-html";
-import { icon } from "@klaus-liebler/ui-shell/shell/icons.ts";
-import { openWorkspace } from "@klaus-liebler/ui-shell/shell/ribbon.ts";
+import { icon } from "@rto5s/ui-shell/shell/icons.ts";
+import { openWorkspace } from "@rto5s/ui-shell/shell/ribbon.ts";
 import type { ScreenWorkspace } from "../app_controller";
 import { IAppManagement } from "../utils/interfaces";
 import { ScreenController } from "./screen_controller";

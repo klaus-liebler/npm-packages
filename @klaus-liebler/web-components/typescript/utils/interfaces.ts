@@ -3,7 +3,7 @@ import { DialogController } from "../dialog_controller";
 import { TemplateResult } from "lit-html";
 import { ScreenController } from "../screen_controller/screen_controller";
 import { Severity } from "@klaus-liebler/commons";
-import type { IconName } from "@klaus-liebler/ui-shell/shell/icons.ts";
+import type { IconName } from "@rto5s/ui-shell/shell/icons.ts";
 
 export interface IChatbot {
   Template(): TemplateResult | string;
@@ -30,7 +30,7 @@ export interface IHtmlRenderer {
 export interface IMessageListener {
     OnMessage(namespaceId: number, messageTypeId: number, view: DataView): void;
 }
-// Wie ein Bildschirm im Arbeitsbereich-Umschalter der Anwendungs-Shell (@klaus-liebler/ui-shell)
+// Wie ein Bildschirm im Arbeitsbereich-Umschalter der Anwendungs-Shell (@rto5s/ui-shell)
 // erscheint. Fehlende Angaben: Titel aus der Beschriftung (ohne Emoji), Symbol "dashboard",
 // Gruppe "Allgemein".
 export interface ScreenWorkspaceOptions {
