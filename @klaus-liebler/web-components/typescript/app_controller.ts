@@ -1,17 +1,17 @@
-// Rahmen der Weboberflaeche: die Anwendungs-Shell aus @rto5s/ui-shell (Titelleiste mit
+// Rahmen der Weboberflaeche: die Anwendungs-Shell aus @klaus-liebler/ui-shell (Titelleiste mit
 // Verbindung, Benutzer, Hell/Dunkel, Vollbild; Arbeitsbereich-Umschalter mit Ribbon; Statusleiste),
 // gemeinsam mit factory_in_a_box. Jeder ScreenController wird ein Arbeitsbereich: ein eigenes
 // <screen-workspace>-Element, das die Shell beim Wechsel zeigt/versteckt (onShow/onHide ->
 // OnStartPublic/OnPausePublic). Die Reihenfolge von AddScreenController ist die im Umschalter, der
 // erste Bildschirm ist die Startseite.
-import "@rto5s/ui-shell/ui/base.css"
-import "@rto5s/ui-shell/ui/components.css"
-import "@rto5s/ui-shell/shell/app-shell.ts"
+import "@klaus-liebler/ui-shell/ui/base.css"
+import "@klaus-liebler/ui-shell/ui/components.css"
+import "@klaus-liebler/ui-shell/shell/app-shell.ts"
 import "../style/app.css"
-import type { AppShell, ConnectionState, ShellNotifications } from "@rto5s/ui-shell/shell/app-shell.ts"
-import type { WorkspaceApp } from "@rto5s/ui-shell/shell/workspace-app.ts"
-import type { IconName } from "@rto5s/ui-shell/shell/icons.ts"
-import { currentPath } from "@rto5s/ui-shell/shell/router.ts"
+import type { AppShell, ConnectionState, ShellNotifications } from "@klaus-liebler/ui-shell/shell/app-shell.ts"
+import type { WorkspaceApp } from "@klaus-liebler/ui-shell/shell/workspace-app.ts"
+import type { IconName } from "@klaus-liebler/ui-shell/shell/icons.ts"
+import { currentPath } from "@klaus-liebler/ui-shell/shell/router.ts"
 import { TemplateResult, html, render } from "lit-html";
 import { Ref, createRef, ref } from "lit-html/directives/ref.js";
 import { IChatbot, ScreenWorkspaceOptions } from "./utils/interfaces";

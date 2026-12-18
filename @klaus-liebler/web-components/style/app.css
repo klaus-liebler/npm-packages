@@ -3,7 +3,7 @@
 @import "./look-hmi.css";
 
 /* Inhalte der Arbeitsbereiche (jeder ScreenController ist ein <screen-workspace> in der Anwendungs-Shell
-   @rto5s/ui-shell, s. app_controller.ts). Alle Farben, Radien und Schriften kommen aus den
+   @klaus-liebler/ui-shell, s. app_controller.ts). Alle Farben, Radien und Schriften kommen aus den
    Design-Tokens der Shell (ui-shell/src/ui/tokens.css), damit Rahmen und Inhalt aus einem Guss sind.
    Dunkelmodus: die Shell invertiert die ganze Seite (base.css); hier deshalb nur helle Werte. */
 

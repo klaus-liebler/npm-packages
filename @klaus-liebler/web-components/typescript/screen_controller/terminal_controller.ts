@@ -3,8 +3,8 @@
 // Befehle fuer das Log stehen im Ribbon der Shell, die Zeilenzahl in ihrer Statusleiste.
 import { html, render } from "lit-html";
 import { Ref, createRef, ref } from "lit-html/directives/ref.js";
-import { setAppRibbon, type RibbonCommand } from "@rto5s/ui-shell/shell/ribbon.ts";
-import { setAppStatus } from "@rto5s/ui-shell/shell/status-bar.ts";
+import { setAppRibbon, type RibbonCommand } from "@klaus-liebler/ui-shell/shell/ribbon.ts";
+import { setAppStatus } from "@klaus-liebler/ui-shell/shell/status-bar.ts";
 import { firmwarelog, systeminfo } from "@generated/wsprotocol_ts/ws-protocol";
 import { FirmwareLog, LogEntry, LOG_LEVEL_LETTER, LOG_LEVEL_NAMES, formatUptime } from "../utils/firmware_log";
 import { IAppManagement } from "../utils/interfaces";
